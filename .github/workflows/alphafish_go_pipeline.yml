@@ -1,0 +1,184 @@
+name: AlphaFish-Go Build, Train, Derby & Lichess Bot
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Режим запуска (bot / derby / train_only)'
+        required: true
+        default: 'bot'
+        type: choice
+        options:
+          - bot
+          - derby
+          - train_only
+      puzzle_count:
+        description: 'Количество задач Lichess для тренировки перед запуском'
+        required: false
+        default: '30'
+      derby_games:
+        description: 'Количество партий в матче против AlphaFish-Rust (для режима derby)'
+        required: false
+        default: '20'
+  schedule:
+    # Автоматический запуск каждый день в 09:00 UTC (12:00 МСК)
+    - cron: '0 9 * * *'
+
+permissions:
+  contents: write
+
+jobs:
+  run-pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+
+    steps:
+      - name: 1. Checkout AlphaFish-Go repository
+        uses: actions/checkout@v4
+        with:
+          path: alphafish-go
+
+      - name: 2. Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+
+      - name: 3. Fetch NNUE weights & Polyglot book from kl12lanl/alphasfish
+        run: |
+          git clone --depth 1 https://github.com alphafish-rust
+          cp -f alphafish-rust/noksiy.nnue alphafish-go/noksiy.nnue || true
+          cp -f alphafish-rust/custom_net.nnue alphafish-go/custom_net.nnue || true
+          cp -f alphafish-rust/book.bin alphafish-go/book.bin || true
+
+      - name: 4. Build AlphaFish-Go Engine
+        working-directory: alphafish-go
+        run: |
+          go mod tidy || true
+          go build -ldflags="-s -w" -o alphafish-go .
+          chmod +x alphafish-go
+
+      - name: 5. Run Perft & Benchmark Verification
+        working-directory: alphafish-go
+        run: |
+          printf "uci\nperft 5\nbench\nquit\n" | ./alphafish-go
+
+      - name: 6. Download Lichess Puzzles & Train Engine Memory
+        working-directory: alphafish-go
+        run: |
+          COUNT="${{ github.event.inputs.puzzle_count || '30' }}"
+          ./alphafish-go --train-puzzles "$COUNT" 400
+
+      - name: 7. Commit Updated Tactical Memory (learned_puzzles.bin & solved_puzzles.epd)
+        working-directory: alphafish-go
+        run: |
+          git config user.name "AlphaFish-Bot"
+          git config user.email "bot@https://github.com"
+          if [ -f learned_puzzles.bin ]; then
+            git add learned_puzzles.bin solved_puzzles.epd || true
+            git commit -m "chore(tactics): update learned_puzzles.bin from Lichess puzzles" || echo "No new puzzles to commit"
+            git push || echo "Skip push if no changes"
+          fi
+
+      - name: 8. Derby Match: AlphaFish-Go vs AlphaFish-Rust
+        if: ${{ github.event.inputs.mode == 'derby' }}
+        run: |
+          # Собираем первый Rust-движок на Linux
+          cd alphafish-rust
+          RUSTFLAGS="-C target-cpu=native" cargo build --release
+          cp target/release/alphafish ../alphafish-go/alphafish-rust-bin
+          chmod +x ../alphafish-go/alphafish-rust-bin
+
+          # Запускаем матч через встроенную арену Go-движка
+          cd ../alphafish-go
+          GAMES="${{ github.event.inputs.derby_games || '20' }}"
+          ./alphafish-go --arena ./alphafish-rust-bin "$GAMES" 10000 100
+
+      - name: 9. Upload Derby PGN Results
+        if: ${{ github.event.inputs.mode == 'derby' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: derby-pgn-results
+          path: alphafish-go/arena_games.pgn
+          if-no-files-found: ignore
+
+      - name: 10. Setup & Run Lichess Bot (DarkOnBot / BotLi)
+        if: ${{ github.event.inputs.mode == 'bot' || github.event_name == 'schedule' }}
+        env:
+          LICHESS_TOKEN: ${{ secrets.LICHESS_TOKEN }}
+        run: |
+          if [ -z "$LICHESS_TOKEN" ]; then
+            echo "LICHESS_TOKEN не задан в Secrets репозитория! Пропускаем запуск бота."
+            exit 0
+          fi
+
+          git clone --depth 1 https://github.com botli
+          cd botli
+          pip install -r requirements.txt
+
+          mkdir -p engines
+          cp ../alphafish-go/alphafish-go engines/alphafish-go
+          cp -f ../alphafish-go/noksiy.nnue engines/noksiy.nnue || true
+          cp -f ../alphafish-go/book.bin engines/book.bin || true
+          cp -f ../alphafish-go/learned_puzzles.bin engines/learned_puzzles.bin || true
+          chmod +x engines/alphafish-go
+
+          cat <<EOF > config.yml
+          token: "$LICHESS_TOKEN"
+          url: "https://lichess.org"
+
+          engine:
+            dir: "./engines"
+            name: "alphafish-go"
+            working_dir: "./engines"
+            protocol: "uci"
+            ponder: true
+            polyglot:
+              enabled: false
+            uci_options:
+              Hash: 256
+              Threads: 4
+              EvalFile: "noksiy.nnue"
+              BookFile: "book.bin"
+              OwnBook: true
+              SyzygyEnabled: true
+
+          challenge:
+            concurrency: 1
+            sort_by: "best"
+            accept_bot: true
+            only_bot: false
+            max_increment: 180
+            min_increment: 0
+            max_base: 1800
+            min_base: 0
+            variants:
+              - standard
+            time_controls:
+              - bullet
+              - blitz
+              - rapid
+            modes:
+              - casual
+              - rated
+
+          matchmaking:
+            allow_matchmaking: true
+            challenge_variant: "standard"
+            challenge_timeout: 30
+            challenge_initial_time:
+              - 60
+              - 180
+            challenge_increment:
+              - 0
+              - 1
+              - 2
+            opponent_min_rating: 2200
+            opponent_max_rating: 3100
+            opponent_rating_difference: 400
+            rating_preference: "high"
+            opponent_allow_tos_violation: false
+            challenge_mode: "rated"
+            challenge_filter: "none"
+          EOF
+
+          python3 user_interface.py --upgrade matchmaking
