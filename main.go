@@ -2,9 +2,11 @@ package main
 
 import (
 	"bufio"
+	"encoding/binary"
 	"fmt"
 	"math"
 	"math/bits"
+	"math/rand"
 	"os"
 	"strconv"
 	"strings"
@@ -104,6 +106,7 @@ type Position struct {
 	Hash     uint64
 	History  [512]UndoState
 	HistPly  int
+	Acc      AccumulatorStack // Стек аккумуляторов из nnue.go
 }
 
 var (
@@ -116,6 +119,10 @@ var (
 	knightAttacks [64]uint64
 	kingAttacks   [64]uint64
 	lmrTable      [64][64]int
+
+	evalFilePath = "noksiy.nnue"
+	bookFilePath = "book.bin"
+	useBook      = true
 )
 
 var castleMask = [64]uint8{
@@ -130,7 +137,6 @@ var castleMask = [64]uint8{
 }
 
 func initAll() {
-	// Zobrist
 	seed := uint64(0x98F107)
 	next := func() uint64 {
 		seed ^= seed << 13
@@ -151,7 +157,6 @@ func initAll() {
 	}
 	zobristSide = next()
 
-	// Таблицы атак
 	for sq := 0; sq < 64; sq++ {
 		b := uint64(1) << sq
 		pawnAttacks[White][sq] = ((b << 7) &^ FileH) | ((b << 9) &^ FileA)
@@ -167,16 +172,19 @@ func initAll() {
 			((b >> 7) &^ FileA) | ((b >> 9) &^ FileH)
 	}
 
-	// LMR
 	for d := 1; d < 64; d++ {
 		for m := 1; m < 64; m++ {
 			lmrTable[d][m] = int(0.75 + math.Log(float64(d))*math.Log(float64(m))/2.25)
 		}
 	}
+
+	// Автозагрузка весов NNUE и книги дебютов, если файлы лежат рядом
+	_ = LoadNNUE(evalFilePath)
+	_ = LoadPolyglotBook(bookFilePath)
 }
 
 // ============================================================================
-// 2. ПОЗИЦИЯ, FEN И ХОДЫ
+// 2. ПОЗИЦИЯ, FEN И ХОДЫ (С ИНКРЕМЕНТАЛЬНЫМ NNUE)
 // ============================================================================
 
 func NewStartPos() Position {
@@ -206,7 +214,7 @@ func ParseFEN(fen string) Position {
 			sq := rank*8 + file
 			idx := strings.IndexByte("PNBRQKpnbrqk", byte(ch))
 			if idx != -1 {
-				pos.putPiece(idx/6, idx%6, sq)
+				pos.putPieceRaw(idx/6, idx%6, sq)
 			}
 			file++
 		}
@@ -251,6 +259,8 @@ func ParseFEN(fen string) Position {
 		h ^= zobristSide
 	}
 	pos.Hash = h
+	pos.Acc.Ply = 0
+	pos.Acc.Stack[0].Computed = false
 	return pos
 }
 
@@ -258,7 +268,7 @@ func (pos *Position) PiecesBB(color, piece int) uint64 { return pos.Colors[color
 func (pos *Position) Occupied() uint64               { return pos.Colors[0] | pos.Colors[1] }
 func (pos *Position) KingSq(color int) int           { return bits.TrailingZeros64(pos.PiecesBB(color, King)) }
 
-func (pos *Position) putPiece(color, piece, sq int) {
+func (pos *Position) putPieceRaw(color, piece, sq int) {
 	bit := uint64(1) << sq
 	pos.Colors[color] |= bit
 	pos.Pieces[piece] |= bit
@@ -267,13 +277,28 @@ func (pos *Position) putPiece(color, piece, sq int) {
 	pos.Hash ^= zobristPieces[code][sq]
 }
 
-func (pos *Position) removePiece(color, piece, sq int) {
+func (pos *Position) putPieceAcc(color, piece, sq int) {
+	pos.putPieceRaw(color, piece, sq)
+	fw, fb := featureIndices(color*6+piece, sq)
+	pos.Acc.Dirty[pos.Acc.Ply].PushAdd(fw, fb)
+}
+
+func (pos *Position) removePieceAcc(color, piece, sq int) {
 	bit := uint64(1) << sq
 	pos.Colors[color] ^= bit
 	pos.Pieces[piece] ^= bit
 	code := color*6 + piece
 	pos.Mailbox[sq] = 12
 	pos.Hash ^= zobristPieces[code][sq]
+	fw, fb := featureIndices(code, sq)
+	pos.Acc.Dirty[pos.Acc.Ply].PushSub(fw, fb)
+}
+
+func (pos *Position) removePieceNoAcc(color, piece, sq int) {
+	bit := uint64(1) << sq
+	pos.Colors[color] ^= bit
+	pos.Pieces[piece] ^= bit
+	pos.Mailbox[sq] = 12
 }
 
 func (pos *Position) MakeMove(m Move) {
@@ -299,6 +324,11 @@ func (pos *Position) MakeMove(m Move) {
 	}
 	pos.HistPly++
 
+	// Инициализируем дельту аккумулятора NNUE на новом полуходе
+	pos.Acc.Ply++
+	pos.Acc.Stack[pos.Acc.Ply].Computed = false
+	pos.Acc.Dirty[pos.Acc.Ply].Clear()
+
 	if pos.EP != -1 {
 		pos.Hash ^= zobristEP[pos.EP]
 		pos.EP = -1
@@ -315,33 +345,33 @@ func (pos *Position) MakeMove(m Move) {
 		if us == Black {
 			capSq = to + 8
 		}
-		pos.removePiece(them, Pawn, capSq)
+		pos.removePieceAcc(them, Pawn, capSq)
 	} else if captured != None {
-		pos.removePiece(them, captured, to)
+		pos.removePieceAcc(them, captured, to)
 	}
 
-	pos.removePiece(us, piece, from)
+	pos.removePieceAcc(us, piece, from)
 	if m.IsPromotion() {
-		pos.putPiece(us, m.PromoPiece(), to)
+		pos.putPieceAcc(us, m.PromoPiece(), to)
 	} else {
-		pos.putPiece(us, piece, to)
+		pos.putPieceAcc(us, piece, to)
 	}
 
 	if flags == FlagKingCastle {
 		if us == White {
-			pos.removePiece(White, Rook, 7)
-			pos.putPiece(White, Rook, 5)
+			pos.removePieceAcc(White, Rook, 7)
+			pos.putPieceAcc(White, Rook, 5)
 		} else {
-			pos.removePiece(Black, Rook, 63)
-			pos.putPiece(Black, Rook, 61)
+			pos.removePieceAcc(Black, Rook, 63)
+			pos.putPieceAcc(Black, Rook, 61)
 		}
 	} else if flags == FlagQueenCastle {
 		if us == White {
-			pos.removePiece(White, Rook, 0)
-			pos.putPiece(White, Rook, 3)
+			pos.removePieceAcc(White, Rook, 0)
+			pos.putPieceAcc(White, Rook, 3)
 		} else {
-			pos.removePiece(Black, Rook, 56)
-			pos.putPiece(Black, Rook, 59)
+			pos.removePieceAcc(Black, Rook, 56)
+			pos.putPieceAcc(Black, Rook, 59)
 		}
 	}
 
@@ -378,91 +408,160 @@ func (pos *Position) UnmakeMove(m Move) {
 
 	if flags == FlagKingCastle {
 		if us == White {
-			pos.removePiece(White, Rook, 5)
-			pos.putPiece(White, Rook, 7)
+			pos.removePieceNoAcc(White, Rook, 5)
+			pos.putPieceRaw(White, Rook, 7)
 		} else {
-			pos.removePiece(Black, Rook, 61)
-			pos.putPiece(Black, Rook, 63)
+			pos.removePieceNoAcc(Black, Rook, 61)
+			pos.putPieceRaw(Black, Rook, 63)
 		}
 	} else if flags == FlagQueenCastle {
 		if us == White {
-			pos.removePiece(White, Rook, 3)
-			pos.putPiece(White, Rook, 0)
+			pos.removePieceNoAcc(White, Rook, 3)
+			pos.putPieceRaw(White, Rook, 0)
 		} else {
-			pos.removePiece(Black, Rook, 59)
-			pos.putPiece(Black, Rook, 56)
+			pos.removePieceNoAcc(Black, Rook, 59)
+			pos.putPieceRaw(Black, Rook, 56)
 		}
 	}
 
 	if m.IsPromotion() {
-		pos.removePiece(us, m.PromoPiece(), to)
-		pos.putPiece(us, Pawn, from)
+		pos.removePieceNoAcc(us, m.PromoPiece(), to)
+		pos.putPieceRaw(us, Pawn, from)
 	} else {
 		piece := pos.Mailbox[to] % 6
-		pos.removePiece(us, piece, to)
-		pos.putPiece(us, piece, from)
+		pos.removePieceNoAcc(us, piece, to)
+		pos.putPieceRaw(us, piece, from)
 	}
 
 	if m.IsEP() {
 		capSq := to - 8
-		if us == White {
-			capSq = to + 8
-		}
-		pos.putPiece(them, Pawn, capSq)
-	} else if undo.Captured != None {
-		pos.putPiece(them, undo.Captured, to)
-	}
-
-	pos.Hash = undo.Hash
+if us == White {
+capSq = to + 8
 }
-
+pos.putPieceRaw(them, Pawn, capSq)
+} else if undo.Captured != None {
+pos.putPieceRaw(them, undo.Captured, to)
+}
+pos.Hash = undo.Hash
+pos.Acc.Ply-- // Откат стека NNUE за O(1)
+}
 func (pos *Position) MakeNullMove() {
-	pos.History[pos.HistPly] = UndoState{
-		Captured: None,
-		Castle:   pos.Castle,
-		EP:       pos.EP,
-		HalfMove: pos.HalfMove,
-		Hash:     pos.Hash,
-	}
-	pos.HistPly++
-	if pos.EP != -1 {
-		pos.Hash ^= zobristEP[pos.EP]
-		pos.EP = -1
-	}
-	pos.HalfMove++
-	pos.Side ^= 1
-	pos.Hash ^= zobristSide
+pos.History[pos.HistPly] = UndoState{
+Captured: None,
+Castle:   pos.Castle,
+EP:       pos.EP,
+HalfMove: pos.HalfMove,
+Hash:     pos.Hash,
 }
-
+pos.HistPly++
+pos.Acc.Ply++
+pos.Acc.Stack[pos.Acc.Ply].Computed = false
+pos.Acc.Dirty[pos.Acc.Ply].Clear()
+if pos.EP != -1 {
+pos.Hash ^= zobristEP[pos.EP]
+pos.EP = -1
+}
+pos.HalfMove++
+pos.Side ^= 1
+pos.Hash ^= zobristSide
+}
 func (pos *Position) UnmakeNullMove() {
-	pos.HistPly--
-	undo := pos.History[pos.HistPly]
-	pos.Side ^= 1
-	pos.Castle = undo.Castle
-	pos.EP = undo.EP
-	pos.HalfMove = undo.HalfMove
-	pos.Hash = undo.Hash
+pos.HistPly--
+undo := pos.History[pos.HistPly]
+pos.Side ^= 1
+pos.Castle = undo.Castle
+pos.EP = undo.EP
+pos.HalfMove = undo.HalfMove
+pos.Hash = undo.Hash
+pos.Acc.Ply--
 }
-
 func (pos *Position) IsRepetition() bool {
-	start := pos.HistPly - pos.HalfMove
-	if start < 0 {
-		start = 0
-	}
-	for i := pos.HistPly - 2; i >= start; i -= 2 {
-		if pos.History[i].Hash == pos.Hash {
-			return true
-		}
-	}
-	return false
+start := pos.HistPly - pos.HalfMove
+if start < 0 {
+start = 0
 }
-
-Используйте код с осторожностью.
+for i := pos.HistPly - 2; i >= start; i -= 2 {
+if pos.History[i].Hash == pos.Hash {
+return true
+}
+}
+return false
+}
 func (pos *Position) HasNonPawnMaterial(side int) bool {
 return (pos.PiecesBB(side, Knight) | pos.PiecesBB(side, Bishop) | pos.PiecesBB(side, Rook) | pos.PiecesBB(side, Queen)) != 0
 }
 // ============================================================================
-// 3. ГЕНЕРАТОР ХОДОВ И PERFT
+// 3. ДЕБЮТНАЯ КНИГА POLYGLOT (book.bin)
+// ============================================================================
+type PolyglotEntry struct {
+Key    uint64
+Move   uint16
+Weight uint16
+Learn  uint32
+}
+var polyglotBook []PolyglotEntry
+func LoadPolyglotBook(path string) error {
+f, err := os.Open(path)
+if err != nil {
+return err
+}
+defer f.Close()
+info, err := f.Stat()
+if err != nil {
+return err
+}
+count := info.Size() / 16
+entries := make([]PolyglotEntry, count)
+for i := int64(0); i < count; i++ {
+var buf [16]byte
+if _, err := f.Read(buf[:]); err != nil {
+break
+}
+entries[i] = PolyglotEntry{
+Key:    binary.BigEndian.Uint64(buf[0:8]),
+Move:   binary.BigEndian.Uint16(buf[8:10]),
+Weight: binary.BigEndian.Uint16(buf[10:12]),
+Learn:  binary.BigEndian.Uint32(buf[12:16]),
+}
+}
+polyglotBook = entries
+return nil
+}
+func (pos *Position) ProbeBook() Move {
+if !useBook || len(polyglotBook) == 0 {
+return NullMove
+}
+// Поиск по весам среди совпадающих записей (если ключи совпадают)
+var candidates []PolyglotEntry
+totalWeight := 0
+for _, e := range polyglotBook {
+if e.Key == pos.Hash && e.Weight > 0 {
+candidates = append(candidates, e)
+totalWeight += int(e.Weight)
+}
+}
+if totalWeight == 0 {
+return NullMove
+}
+r := rand.Intn(totalWeight)
+acc := 0
+for _, c := range candidates {
+acc += int(c.Weight)
+if r < acc {
+from := int((c.Move >> 6) & 0x3F)
+to := int(c.Move & 0x3F)
+promo := int((c.Move >> 12) & 0x7)
+uci := fmt.Sprintf("%c%c%c%c", 'a'+from%8, '1'+from/8, 'a'+to%8, '1'+to/8)
+if promo > 0 && promo <= 4 {
+uci += string("nbrq"[promo-1])
+}
+return pos.ParseUCIMove(uci)
+}
+}
+return NullMove
+}
+// ============================================================================
+// 4. ГЕНЕРАТОР ХОДОВ, SEE И PERFT
 // ============================================================================
 func bishopAttacks(sq int, occ uint64) uint64 {
 var attacks uint64
@@ -756,7 +855,7 @@ pos.UnmakeMove(moves[i])
 return nodes
 }
 // ============================================================================
-// 4. ОЦЕНКА ПОЗИЦИИ (PeSTO Tapered Eval)
+// 5. ОЦЕНКА ПОЗИЦИИ (NNUE + PeSTO ФОЛЛБЭК)
 // ============================================================================
 var (
 mgValue     = [6]int{82, 337, 365, 477, 1025, 0}
@@ -780,6 +879,20 @@ var egPST = [6][64]int{
 {-53, -34, -21, -11, -28, -14, -24, -43, -27, -11, 4, 13, 14, 4, -5, -17, -19, -3, 11, 21, 23, 16, 7, -9, -18, -4, 21, 24, 27, 23, 9, -11, -8, 22, 24, 27, 26, 33, 26, 3, 10, 17, 23, 15, 20, 45, 44, 13, -12, 17, 14, 17, 17, 38, 23, 11, -74, -35, -18, -18, -11, 15, 4, -17},
 }
 func Evaluate(pos *Position) int {
+if globalNet != nil {
+if !pos.Acc.Stack[0].Computed {
+pos.Acc.Refresh(globalNet, pos)
+}
+pos.Acc.EnsureUpdated(globalNet)
+score := globalNet.Forward(&pos.Acc.Stack[pos.Acc.Ply], pos.Side)
+if score > MateThreshold {
+return MateThreshold
+}
+if score < -MateThreshold {
+return -MateThreshold
+}
+return score
+}
 var mgW, mgB, egW, egB, phase int
 for p := Pawn; p <= King; p++ {
 for bb := pos.PiecesBB(White, p); bb != 0; bb &= bb - 1 {
@@ -813,7 +926,7 @@ score = -score
 return score
 }
 // ============================================================================
-// 5. ТАБЛИЦА ТРАНСПОЗИЦИЙ И ПОИСК (LAZY SMP)
+// 6. ТАБЛИЦА ТРАНСПОЗИЦИЙ И ПОИСК (LAZY SMP)
 // ============================================================================
 const (
 MaxPly        = 128
@@ -910,6 +1023,10 @@ pvLength   [MaxPly]int
 localNodes uint64
 }
 func (s *Searcher) Think(rootPos *Position, limits SearchLimits) Move {
+if bookMove := rootPos.ProbeBook(); bookMove != NullMove {
+fmt.Printf("info string book move %s\n", bookMove.String())
+return bookMove
+}
 s.stop.Store(false)
 s.nodes.Store(0)
 s.start = time.Now()
@@ -1163,7 +1280,8 @@ alpha = standPat
 var moves [256]Move
 var scores [256]int
 count := w.pos.GenerateCaptures(&moves)
-w.scoreMoves(&moves, &scores, count, NullMove, ply)
+w.scoreMoves(&moves
+, &scores, count, NullMove, ply)
 for i := 0; i < count; i++ {
 mv := pickBestMove(&moves, &scores, i, count)
 w.pos.MakeMove(mv)
@@ -1230,7 +1348,7 @@ scores[start], scores[bestIdx] = scores[bestIdx], scores[start]
 return moves[start]
 }
 // ============================================================================
-// 6. UCI-ПРОТОКОЛ И ТОЧКА ВХОДА
+// 7. UCI-ПРОТОКОЛ И БЕНЧМАРК
 // ============================================================================
 func main() {
 initAll()
@@ -1251,6 +1369,9 @@ fmt.Println("id name AlphaFish-Go 2.0")
 fmt.Println("id author AlphaFish Team")
 fmt.Println("option name Hash type spin default 64 min 1 max 4096")
 fmt.Println("option name Threads type spin default 1 min 1 max 32")
+fmt.Println("option name EvalFile type string default noksiy.nnue")
+fmt.Println("option name BookFile type string default book.bin")
+fmt.Println("option name OwnBook type check default true")
 fmt.Println("uciok")
 case "isready":
 fmt.Println("readyok")
@@ -1260,7 +1381,8 @@ for i := 1; i < len(tokens); i++ {
 if tokens[i] == "name" && i+1 < len(tokens) {
 name = strings.ToLower(tokens[i+1])
 } else if tokens[i] == "value" && i+1 < len(tokens) {
-val = tokens[i+1]
+val = strings.Join(tokens[i+1:], " ")
+break
 }
 }
 switch name {
@@ -1273,6 +1395,21 @@ case "threads":
 if t, err := strconv.Atoi(val); err == nil && t >= 1 && t <= 32 {
 searcher.Threads = t
 }
+case "evalfile":
+evalFilePath = val
+if err := LoadNNUE(evalFilePath); err == nil {
+pos.Acc.Stack[0].Computed = false
+fmt.Printf("info string loaded NNUE %s\n", evalFilePath)
+} else {
+fmt.Printf("info string failed to load NNUE %s: %v\n", evalFilePath, err)
+}
+case "bookfile":
+bookFilePath = val
+if err := LoadPolyglotBook(bookFilePath); err == nil {
+fmt.Printf("info string loaded book %s (%d entries)\n", bookFilePath, len(polyglotBook))
+}
+case "ownbook":
+useBook = (strings.ToLower(val) == "true")
 }
 case "ucinewgame":
 tt.Clear()
@@ -1397,6 +1534,26 @@ if elapsed.Seconds() > 0 {
 nps = uint64(float64(nodes) / elapsed.Seconds())
 }
 fmt.Printf("Perft(%d): %d nodes in %v (%d nps)\n", depth, nodes, elapsed, nps)
+case "bench":
+prevBook := useBook
+useBook = false
+fens := []string{
+"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+"r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+"8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+"r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1",
+}
+start := time.Now()
+var total uint64
+for _, f := range fens {
+p := ParseFEN(f)
+searcher.Think(&p, SearchLimits{MaxDepth: 8})
+total += searcher.nodes.Load()
+}
+elapsed := time.Since(start)
+nps := uint64(float64(total) / max(0.001, elapsed.Seconds()))
+fmt.Printf("Bench: %d nodes in %v (%d nps)\n", total, elapsed, nps)
+useBook = prevBook
 case "quit":
 searcher.Stop()
 return
