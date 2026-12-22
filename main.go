@@ -135,6 +135,8 @@ var castleMask = [64]uint8{
 }
 
 func initAll() {
+	initMagics() // Инициализация таблиц Magic Bitboards из magic.go
+
 	seed := uint64(0x98F107)
 	next := func() uint64 {
 		seed ^= seed << 13
@@ -436,7 +438,7 @@ func (pos *Position) UnmakeMove(m Move) {
 			capSq = to + 8
 		}
 		pos.putPieceRaw(them, Pawn, capSq)
-	} else if undo.Captured != None {
+} else if undo.Captured != None {
 pos.putPieceRaw(them, undo.Captured, to)
 }
 pos.Hash = undo.Hash
@@ -557,74 +559,8 @@ return pos.ParseUCIMove(uci)
 return NullMove
 }
 // ============================================================================
-// 4. ГЕНЕРАТОР ХОДОВ И PERFT
+// 4. ГЕНЕРАТОР ХОДОВ И PERFT (ИСПОЛЬЗУЕТ MAGIC BITBOARDS ИЗ magic.go)
 // ============================================================================
-func bishopAttacks(sq int, occ uint64) uint64 {
-var attacks uint64
-r0, f0 := sq/8, sq%8
-for r, f := r0+1, f0+1; r < 8 && f < 8; r, f = r+1, f+1 {
-bit := uint64(1) << (r8 + f)
-attacks |= bit
-if (occ & bit) != 0 {
-break
-}
-}
-for r, f := r0+1, f0-1; r < 8 && f >= 0; r, f = r+1, f-1 {
-bit := uint64(1) << (r8 + f)
-attacks |= bit
-if (occ & bit) != 0 {
-break
-}
-}
-for r, f := r0-1, f0+1; r >= 0 && f < 8; r, f = r-1, f+1 {
-bit := uint64(1) << (r8 + f)
-attacks |= bit
-if (occ & bit) != 0 {
-break
-}
-}
-for r, f := r0-1, f0-1; r >= 0 && f >= 0; r, f = r-1, f-1 {
-bit := uint64(1) << (r8 + f)
-attacks |= bit
-if (occ & bit) != 0 {
-break
-}
-}
-return attacks
-}
-func rookAttacks(sq int, occ uint64) uint64 {
-var attacks uint64
-r0, f0 := sq/8, sq%8
-for r := r0 + 1; r < 8; r++ {
-bit := uint64(1) << (r8 + f0)
-attacks |= bit
-if (occ & bit) != 0 {
-break
-}
-}
-for r := r0 - 1; r >= 0; r-- {
-bit := uint64(1) << (r8 + f0)
-attacks |= bit
-if (occ & bit) != 0 {
-break
-}
-}
-for f := f0 + 1; f < 8; f++ {
-bit := uint64(1) << (r08 + f)
-attacks |= bit
-if (occ & bit) != 0 {
-break
-}
-}
-for f := f0 - 1; f >= 0; f-- {
-bit := uint64(1) << (r08 + f)
-attacks |= bit
-if (occ & bit) != 0 {
-break
-}
-}
-return attacks
-}
 func (pos *Position) IsSquareAttacked(sq int, bySide int) bool {
 if (pawnAttacks[bySide^1][sq] & pos.PiecesBB(bySide, Pawn)) != 0 {
 return true
