@@ -178,6 +178,7 @@ func initAll() {
 
 	_ = LoadNNUE(evalFilePath)
 	_ = LoadPolyglotBook(bookFilePath)
+	LoadLearnedPuzzles()
 }
 
 // ============================================================================
@@ -435,7 +436,7 @@ func (pos *Position) UnmakeMove(m Move) {
 			capSq = to + 8
 		}
 		pos.putPieceRaw(them, Pawn, capSq)
-} else if undo.Captured != None {
+	} else if undo.Captured != None {
 pos.putPieceRaw(them, undo.Captured, to)
 }
 pos.Hash = undo.Hash
@@ -487,7 +488,7 @@ func (pos *Position) HasNonPawnMaterial(side int) bool {
 return (pos.PiecesBB(side, Knight) | pos.PiecesBB(side, Bishop) | pos.PiecesBB(side, Rook) | pos.PiecesBB(side, Queen)) != 0
 }
 // ============================================================================
-// 3. ДЕБЮТНАЯ КНИГА POLYGLOT (book.bin)
+// 3. ДЕБЮТНАЯ КНИГА POLYGLOT И ПАМЯТЬ ЗАДАЧ
 // ============================================================================
 type PolyglotEntry struct {
 Key    uint64
@@ -520,7 +521,7 @@ Weight: binary.BigEndian.Uint16(buf[10:12]),
 Learn:  binary.BigEndian.Uint32(buf[12:16]),
 }
 }
-polyglotBook = entries
+polyglotBook = append(polyglotBook, entries...)
 return nil
 }
 func (pos *Position) ProbeBook() Move {
@@ -925,7 +926,7 @@ return score
 // ============================================================================
 func main() {
 initAll()
-if checkCLIModes(os.Args) {
+if checkCLIModes(os.Args) || ParsePuzzleCLI(os.Args) {
 return
 }
 pos := NewStartPos()
