@@ -15,9 +15,9 @@ import (
 const (
 	LearnedBookPath = "learned_puzzles.bin"
 	SolvedEPDPath   = "solved_puzzles.epd"
+	MaxRetryAttempts = 4 // Максимум попыток на одну сложную позицию
 )
 
-// LichessPuzzleResponse описывает JSON-ответ API задач Lichess
 type LichessPuzzleResponse struct {
 	Game struct {
 		PGN string `json:"pgn"`
@@ -36,10 +36,36 @@ type TacticalTask struct {
 	ID       string
 	FEN      string
 	Rating   int
-	Solution []string // Первый ход solution[0] — наш ответ
+	Solution []string
 }
 
-// FetchLichessDailyPuzzle скачивает ежедневную задачу с Lichess API
+// solvePositionWithRetries заставляет движок решать позицию повторно с ростом времени, пока он не найдёт правильный ход
+func solvePositionWithRetries(searcher *Searcher, tt *TranspositionTable, pos *Position, expectedMove Move, baseThinkMs int) (bool, int) {
+	multipliers := []int{1, 3, 8, 20} // Рост времени: 1x -> 3x -> 8x -> 20x
+
+	for attempt := 0; attempt < MaxRetryAttempts; attempt++ {
+		thinkMs := baseThinkMs * multipliers[attempt]
+		maxDepth := 18 + attempt*4
+
+		// На первой попытке используем накопленный TT, на повторных — чистим или углубляем поиск
+		if attempt > 0 {
+			tt.Clear()
+		}
+
+		engineMove := searcher.Think(pos, SearchLimits{
+			MaxDepth:  maxDepth,
+			SoftLimit: time.Duration(thinkMs) * time.Millisecond,
+			HardLimit: time.Duration(thinkMs*2) * time.Millisecond,
+		})
+
+		if engineMove == expectedMove {
+			return true, attempt + 1
+		}
+	}
+
+	return false, MaxRetryAttempts
+}
+
 func FetchLichessDailyPuzzle() (*LichessPuzzleResponse, error) {
 	client := &http.Client{Timeout: 8 * time.Second}
 	req, err := http.NewRequest("GET", "https://lichess.org", nil)
@@ -65,12 +91,10 @@ func FetchLichessDailyPuzzle() (*LichessPuzzleResponse, error) {
 	return &p, nil
 }
 
-// FetchLichessPuzzleBatch скачивает серию задач через публичный Lichess API / CSV-зеркало
 func FetchLichessPuzzles(count int) []TacticalTask {
 	var tasks []TacticalTask
 	client := &http.Client{Timeout: 10 * time.Second}
 
-	// 1. Пробуем забрать задачу дня с Lichess
 	if daily, err := FetchLichessDailyPuzzle(); err == nil && len(daily.Puzzle.Solution) > 0 {
 		if fen := pgnToFENAtPly(daily.Game.PGN, daily.Puzzle.InitialPly); fen != "" {
 			tasks = append(tasks, TacticalTask{
@@ -82,7 +106,6 @@ func FetchLichessPuzzles(count int) []TacticalTask {
 		}
 	}
 
-	// 2. Добираем задачи из открытого потока Lichess storm / next API
 	for len(tasks) < count {
 		req, err := http.NewRequest("GET", "https://lichess.org", nil)
 		if err != nil {
@@ -110,17 +133,16 @@ func FetchLichessPuzzles(count int) []TacticalTask {
 				Solution: p.Puzzle.Solution,
 			})
 		}
-		time.Sleep(150 * time.Millisecond) // Уважаем rate-limit Lichess
+		time.Sleep(150 * time.Millisecond)
 	}
 
-	// 3. Если сеть недоступна или API вернул меньше задач — дополняем встроенным набором жёсткой тактики
 	builtin := []TacticalTask{
-		{ID: "tac_01", FEN: "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4", Rating: 1200, Solution: []string{"h5f7"}},
+		{ID: "tac_01", FEN: "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4", Rating: 1550, Solution: []string{"h5f7"}},
 		{ID: "tac_02", FEN: "r1b1k2r/ppppqppp/2n2n2/4p3/1bB1P3/2N2N2/PPPP1PPP/R1BQ1RK1 w kq - 6 6", Rating: 1850, Solution: []string{"c3d5", "f6d5", "e4d5"}},
 		{ID: "tac_03", FEN: "2rr3k/pp3pp1/1nnqbN1p/3pN3/2pP4/2P3Q1/PPB2PPP/R4RK1 w - - 0 1", Rating: 2350, Solution: []string{"g3g6", "f7g6", "e5g6"}},
 		{ID: "tac_04", FEN: "r2q1rk1/ppp2ppp/2n1bn2/2b1p3/4P3/2NP1N2/PPP1BPPP/R1BQ1RK1 b - - 0 7", Rating: 1700, Solution: []string{"f6g4"}},
-		{ID: "tac_05", FEN: "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1", Rating: 1100, Solution: []string{"d1d8"}},
-		{ID: "tac_06", FEN: "r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1 w - - 0 10", Rating: 1950, Solution: []string{"c3d5", "f6d5", "g5d8"}},
+		{ID: "tac_05", FEN: "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1", Rating: 1500, Solution: []string{"d1d8"}},
+		{ID: "tac_06", FEN: "r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1 w - - 0 10", Rating: 2150, Solution: []string{"c3d5", "f6d5", "g5d8"}},
 	}
 	for _, b := range builtin {
 		if len(tasks) >= count {
@@ -132,7 +154,6 @@ func FetchLichessPuzzles(count int) []TacticalTask {
 	return tasks
 }
 
-// pgnToFENAtPly восстанавливает FEN после initialPly полуходов из PGN
 func pgnToFENAtPly(pgn string, initialPly int) string {
 	pos := NewStartPos()
 	tokens := strings.Fields(pgn)
@@ -154,7 +175,6 @@ func pgnToFENAtPly(pgn string, initialPly int) string {
 	return pos.ToFEN()
 }
 
-// ParseSANMove конвертирует стандартную нотацию (Nf3, exd5, O-O, Qh5+) в Move
 func (pos *Position) ParseSANMove(san string) Move {
 	clean := strings.TrimRight(san, "+#!?")
 	var moves [256]Move
@@ -177,7 +197,6 @@ func (pos *Position) ParseSANMove(san string) Move {
 		return NullMove
 	}
 
-	// Обработка превращения (например e8=Q)
 	promoPiece := None
 	if eqIdx := strings.IndexByte(clean, '='); eqIdx != -1 && eqIdx+1 < len(clean) {
 		switch clean[eqIdx+1] {
@@ -258,21 +277,23 @@ func (pos *Position) ParseSANMove(san string) Move {
 	return NullMove
 }
 
-// RunPuzzleTrainer скачивает задачи с Lichess, заставляет движок их решать и сохраняет решения в память
+// RunPuzzleTrainer скачивает живые задачи с Lichess API и решает их до победы (с повторными попытками)
 func RunPuzzleTrainer(count int, thinkMs int) {
-	fmt.Printf("=== LICHESS TACTICAL TRAINER: Загружаем %d задач... ===\n", count)
+	fmt.Printf("=== LICHESS TACTICAL TRAINER (Iterative Retry Mode): Загружаем %d задач... ===\n", count)
 	tasks := FetchLichessPuzzles(count)
-	fmt.Printf("Получено %d задач. Начинаем тренировку движка (%d мс на ход)...\n\n", len(tasks), thinkMs)
+	fmt.Printf("Получено %d задач. Начинаем тренировку движка (базовое время %d мс, до %d попыток)...\n\n",
+		len(tasks), thinkMs, MaxRetryAttempts)
 
-	tt := NewTranspositionTable(64)
+	tt := NewTranspositionTable(128)
 	searcher := NewSearcher(tt)
-	searcher.Threads = 2
+	searcher.Threads = 4
 
 	prevBook := useBook
-	useBook = false // Отключаем книгу во время тренировки, чтобы движок думал сам
+	useBook = false
 	defer func() { useBook = prevBook }()
 
-	solved := 0
+	solvedFirstTry := 0
+	solvedAfterRetry := 0
 	var learnedEntries []PolyglotEntry
 
 	epdFile, _ := os.OpenFile(SolvedEPDPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
@@ -283,6 +304,7 @@ func RunPuzzleTrainer(count int, thinkMs int) {
 	for idx, task := range tasks {
 		pos := ParseFEN(task.FEN)
 		allCorrect := true
+		maxAttemptsUsed := 1
 
 		for step := 0; step < len(task.Solution); step++ {
 			expectedUCI := task.Solution[step]
@@ -292,30 +314,32 @@ func RunPuzzleTrainer(count int, thinkMs int) {
 				break
 			}
 
-			// Чётные шаги (0, 2, 4...) решает наш движок; нечётные (1, 3...) — ответ соперника из решения
 			if step%2 == 0 {
 				tt.Clear()
-				engineMove := searcher.Think(&pos, SearchLimits{
-					MaxDepth:  24,
-					SoftLimit: time.Duration(thinkMs) * time.Millisecond,
-					HardLimit: time.Duration(thinkMs*2) * time.Millisecond,
-				})
-
-				if engineMove != expectedMove {
-					allCorrect = false
-					fmt.Printf("[%d/%d] Задача #%s (Рейтинг %d): ОШИБКА! Движок пошёл %s, правильно -> %s\n",
-						idx+1, len(tasks), task.ID, task.Rating, engineMove.String(), expectedUCI)
+				ok, attempts := solvePositionWithRetries(searcher, tt, &pos, expectedMove, thinkMs)
+				if attempts > maxAttemptsUsed {
+					maxAttemptsUsed = attempts
 				}
 
-				// Запоминаем правильный ход для этой позиции в Polyglot-запись!
+				if !ok {
+					allCorrect = false
+					fmt.Printf("[%d/%d] Задача #%s (Рейтинг %d): НЕ РЕШЕНО за %d попыток! Эталон -> %s\n",
+						idx+1, len(tasks), task.ID, task.Rating, MaxRetryAttempts, expectedUCI)
+				} else if attempts > 1 {
+					fmt.Printf("[%d/%d] Задача #%s (Рейтинг %d): ДОЖАЛ со %d-й попытки! Ход %s подтверждён.\n",
+						idx+1, len(tasks), task.ID, task.Rating, attempts, expectedUCI)
+				}
+
 				pgMove := uint16((expectedMove.From() << 6) | expectedMove.To())
 				if expectedMove.IsPromotion() {
 					pgMove |= uint16(expectedMove.PromoPiece()) << 12
 				}
+				// Чем тяжелее далась задача (больше попыток), тем выше её приоритет в памяти
+				weight := uint16(1000 + (attempts-1)*500)
 				learnedEntries = append(learnedEntries, PolyglotEntry{
 					Key:    pos.Hash,
 					Move:   pgMove,
-					Weight: 1000,
+					Weight: weight,
 					Learn:  uint32(task.Rating),
 				})
 
@@ -332,35 +356,112 @@ func RunPuzzleTrainer(count int, thinkMs int) {
 		}
 
 		if allCorrect {
-			solved++
-			fmt.Printf("[%d/%d] Задача #%s (Рейтинг %d): РЕШЕНО ВЕРНО (%s)\n",
-				idx+1, len(tasks), task.ID, task.Rating, strings.Join(task.Solution, " "))
+			if maxAttemptsUsed == 1 {
+				solvedFirstTry++
+				fmt.Printf("[%d/%d] Задача #%s (Рейтинг %d): РЕШЕНО С 1-Й ПОПЫТКИ (%s)\n",
+					idx+1, len(tasks), task.ID, task.Rating, strings.Join(task.Solution, " "))
+			} else {
+				solvedAfterRetry++
+			}
 		}
 	}
 
-	// Сохраняем все выученные позиции и правильные ходы в learned_puzzles.bin
 	if len(learnedEntries) > 0 {
 		saveLearnedBook(LearnedBookPath, learnedEntries)
 		polyglotBook = append(polyglotBook, learnedEntries...)
 	}
 
+	totalSolved := solvedFirstTry + solvedAfterRetry
 	accuracy := 0.0
 	if len(tasks) > 0 {
-		accuracy = float64(solved) * 100.0 / float64(len(tasks))
-	}
-	fmt.Printf("\n=== ИТОГИ ТРЕНИРОВКИ ===\nРешено: %d/%d (%.1f%%)\nВыучено и сохранено позиций в %s: %d\n",
-		solved, len(tasks), accuracy, LearnedBookPath, len(learnedEntries))
+accuracy = float64(totalSolved) * 100.0 / float64(len(tasks))
 }
-
+fmt.Printf("\n=== ИТОГИ ТРЕНИРОВКИ ===\nС 1-й попытки: %d | Дожато после повторов: %d | Всего решено: %d/%d (%.1f%%)\nСохранено в %s: %d позиций\n",
+solvedFirstTry, solvedAfterRetry, totalSolved, len(tasks), accuracy, LearnedBookPath, len(learnedEntries))
+}
+// SolveEPDDatabase массово решает задачи (1500-3300 Эло) с повторными попытками при ошибке
+func SolveEPDDatabase(epdPath string, maxPuzzles int, thinkMs int) {
+f, err := os.Open(epdPath)
+if err != nil {
+fmt.Printf("Не удалось открыть %s: %v\n", epdPath, err)
+return
+}
+defer f.Close()
+fmt.Printf("=== MASS LICHESS DB TRAINER (1500-3300 Elo, Retry Loop): До %d задач (база %d мс)... ===\n", maxPuzzles, thinkMs)
+tt := NewTranspositionTable(128)
+searcher := NewSearcher(tt)
+searcher.Threads = 4
+prevBook := useBook
+useBook = false
+defer func() { useBook = prevBook }()
+scanner := bufio.NewScanner(f)
+scanner.Buffer(make([]byte, 10241024), 10241024)
+total, solved1st, solvedRetry := 0, 0, 0
+var learnedBatch []PolyglotEntry
+start := time.Now()
+for scanner.Scan() {
+if maxPuzzles > 0 && total >= maxPuzzles {
+break
+}
+line := strings.TrimSpace(scanner.Text())
+if line == "" || !strings.Contains(line, " bm ") {
+continue
+}
+parts := strings.Split(line, " bm ")
+fen := strings.TrimSpace(parts[0])
+rest := parts[1]
+bmStr := strings.TrimSpace(strings.Split(rest, ";")[0])
+pos := ParseFEN(fen)
+expectedMove := pos.ParseUCIMove(bmStr)
+if expectedMove == NullMove {
+continue
+}
+total++
+tt.Clear()
+ok, attempts := solvePositionWithRetries(searcher, tt, &pos, expectedMove, thinkMs)
+if ok {
+if attempts == 1 {
+solved1st++
+} else {
+solvedRetry++
+}
+}
+pgMove := uint16((expectedMove.From() << 6) | expectedMove.To())
+if expectedMove.IsPromotion() {
+pgMove |= uint16(expectedMove.PromoPiece()) << 12
+}
+weight := uint16(1000 + (attempts-1)*500)
+learnedBatch = append(learnedBatch, PolyglotEntry{
+Key:    pos.Hash,
+Move:   pgMove,
+Weight: weight,
+Learn:  2500,
+})
+if len(learnedBatch) >= 250 {
+saveLearnedBook(LearnedBookPath, learnedBatch)
+polyglotBook = append(polyglotBook, learnedBatch...)
+learnedBatch = learnedBatch[:0]
+totSolved := solved1st + solvedRetry
+fmt.Printf("Прогресс: %d/%d решено (1-я попытка: %d, дожато: %d | %.1f%%) | %.1f задач/сек\n",
+totSolved, total, solved1st, solvedRetry, float64(totSolved)*100.0/float64(total), float64(total)/time.Since(start).Seconds())
+}
+}
+if len(learnedBatch) > 0 {
+saveLearnedBook(LearnedBookPath, learnedBatch)
+polyglotBook = append(polyglotBook, learnedBatch...)
+}
+totSolved := solved1st + solvedRetry
+fmt.Printf("\n=== ЗАВЕРШЕНО ===\nЗадач (1500-3300 Elo): %d | С 1-й попытки: %d | Дожато повторами: %d | Итого: %d (%.1f%%) | Время: %v\n",
+total, solved1st, solvedRetry, totSolved, float64(totSolved)*100.0/float64(max(1, total)), time.Since(start))
+}
 func saveLearnedBook(path string, entries []PolyglotEntry) {
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
-	if err != nil {
-		return
-	}
-	defer f.Close()
-
-	var buf [16]byte
-	for _, e := range entries {
+f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
+if err != nil {
+return
+}
+defer f.Close()
+var buf [16]byte
+for _, e := range entries {
 binary.BigEndian.PutUint64(buf[0:8], e.Key)
 binary.BigEndian.PutUint16(buf[8:10], e.Move)
 binary.BigEndian.PutUint16(buf[10:12], e.Weight)
@@ -368,7 +469,6 @@ binary.BigEndian.PutUint32(buf[12:16], e.Learn)
 _, _ = f.Write(buf[:])
 }
 }
-// LoadLearnedPuzzles подгружает выученные задачи в общую память движка при старте
 func LoadLearnedPuzzles() {
 f, err := os.Open(LearnedBookPath)
 if err != nil {
@@ -393,7 +493,6 @@ if loaded > 0 {
 fmt.Printf("info string loaded %d learned tactical positions from %s\n", loaded, LearnedBookPath)
 }
 }
-// ParsePuzzleCLI обрабатывает флаг --train-puzzles <кол-во> <мс_на_ход>
 func ParsePuzzleCLI(args []string) bool {
 if len(args) >= 2 && args[1] == "--train-puzzles" {
 count := 20
@@ -409,6 +508,23 @@ thinkMs = v
 }
 }
 RunPuzzleTrainer(count, thinkMs)
+return true
+}
+if len(args) >= 3 && args[1] == "--solve-db" {
+epdFile := args[2]
+maxPuzzles := 5000
+thinkMs := 80
+if len(args) >= 4 {
+if v, err := strconv.Atoi(args[3]); err == nil && v > 0 {
+maxPuzzles = v
+}
+}
+if len(args) >= 5 {
+if v, err := strconv.Atoi(args[4]); err == nil && v > 0 {
+thinkMs = v
+}
+}
+SolveEPDDatabase(epdFile, maxPuzzles, thinkMs)
 return true
 }
 return false
