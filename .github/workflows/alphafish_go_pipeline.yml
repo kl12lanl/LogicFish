@@ -16,7 +16,6 @@ on:
         required: false
         default: '12'
   schedule:
-    # Автоматический ночной цикл тренировки каждый день в 03:00 UTC
     - cron: '0 3 * * *'
 
 permissions:
@@ -46,7 +45,7 @@ jobs:
       - name: 4. Install PyTorch, python-chess & zstd
         run: |
           sudo apt-get update && sudo apt-get install -y zstd curl
-          pip install --quiet numpy chess torch --index-url https://pytorch.org
+          pip install --quiet numpy chess torch --extra-index-url https://pytorch.org
 
       - name: 5. Fetch base weights if missing
         run: |
