@@ -1,39 +1,34 @@
-name: AlphaFish-Go Build, Train, Derby & Lichess Bot
+name: AlphaFish-Go Full Lichess DB (1500-3300) & NNUE Trainer
 
 on:
   workflow_dispatch:
     inputs:
-      mode:
-        description: 'Режим запуска (bot / derby / train_only)'
-        required: true
-        default: 'bot'
-        type: choice
-        options:
-          - bot
-          - derby
-          - train_only
-      puzzle_count:
-        description: 'Количество задач Lichess для тренировки перед запуском'
+      nnue_samples:
+        description: 'Сколько задач (1500-3300 Эло) выгрузить из базы Lichess для обучения NNUE'
         required: false
-        default: '30'
-      derby_games:
-        description: 'Количество партий в матче против AlphaFish-Rust (для режима derby)'
+        default: '150000'
+      engine_solve_count:
+        description: 'Сколько задач прогнать через движок с повторными попытками (--solve-db)'
         required: false
-        default: '20'
+        default: '2000'
+      train_epochs:
+        description: 'Количество эпох обучения custom_net.nnue'
+        required: false
+        default: '12'
   schedule:
-    # Автоматический запуск каждый день в 09:00 UTC (12:00 МСК)
-    - cron: '0 9 * * *'
+    # Автоматический ночной цикл тренировки каждый день в 03:00 UTC
+    - cron: '0 3 * * *'
 
 permissions:
   contents: write
 
 jobs:
-  run-pipeline:
+  train-nnue-and-memory:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 240
 
     steps:
-      - name: 1. Checkout AlphaFish-Go repository
+      - name: 1. Checkout AlphaFish-Go
         uses: actions/checkout@v4
         with:
           path: alphafish-go
@@ -43,142 +38,96 @@ jobs:
         with:
           go-version: '1.23'
 
-      - name: 3. Fetch NNUE weights & Polyglot book from kl12lanl/alphasfish
-        run: |
-          git clone --depth 1 https://github.com alphafish-rust
-          cp -f alphafish-rust/noksiy.nnue alphafish-go/noksiy.nnue || true
-          cp -f alphafish-rust/custom_net.nnue alphafish-go/custom_net.nnue || true
-          cp -f alphafish-rust/book.bin alphafish-go/book.bin || true
+      - name: 3. Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
 
-      - name: 4. Build AlphaFish-Go Engine
+      - name: 4. Install PyTorch, python-chess & zstd
+        run: |
+          sudo apt-get update && sudo apt-get install -y zstd curl
+          pip install --quiet numpy chess torch --index-url https://pytorch.org
+
+      - name: 5. Fetch base weights if missing
+        run: |
+          if [ ! -f alphafish-go/noksiy.nnue ]; then
+            git clone --depth 1 https://github.com alphafish-rust
+            cp -f alphafish-rust/noksiy.nnue alphafish-go/noksiy.nnue || true
+            cp -f alphafish-rust/book.bin alphafish-go/book.bin || true
+          fi
+
+      - name: 6. Build AlphaFish-Go Engine
         working-directory: alphafish-go
         run: |
           go mod tidy || true
           go build -ldflags="-s -w" -o alphafish-go .
           chmod +x alphafish-go
 
-      - name: 5. Run Perft & Benchmark Verification
+      - name: 7. Stream & Filter Lichess Puzzles (Rating 1500 - 3300)
         working-directory: alphafish-go
         run: |
-          printf "uci\nperft 5\nbench\nquit\n" | ./alphafish-go
+          LIMIT="${{ github.event.inputs.nnue_samples || '150000' }}"
+          python3 - <<EOF
+          import subprocess, csv, chess
 
-      - name: 6. Download Lichess Puzzles & Train Engine Memory
-        working-directory: alphafish-go
-        run: |
-          COUNT="${{ github.event.inputs.puzzle_count || '30' }}"
-          ./alphafish-go --train-puzzles "$COUNT" 400
+          limit = int("$LIMIT")
+          print(f"Downloading & filtering {limit} Lichess puzzles in rating range 1500..3300...")
+          cmd = "curl -sL https://lichess.org | zstd -d -c"
+          proc = subprocess.Popen(cmd, shell=True, stdout=subprocess.PIPE, text=True, errors="ignore")
 
-      - name: 7. Commit Updated Tactical Memory (learned_puzzles.bin & solved_puzzles.epd)
-        working-directory: alphafish-go
-        run: |
-          git config user.name "AlphaFish-Bot"
-          git config user.email "bot@https://github.com"
-          if [ -f learned_puzzles.bin ]; then
-            git add learned_puzzles.bin solved_puzzles.epd || true
-            git commit -m "chore(tactics): update learned_puzzles.bin from Lichess puzzles" || echo "No new puzzles to commit"
-            git push || echo "Skip push if no changes"
-          fi
+          saved = 0
+          with open("lichess_1500_3300.epd", "w", encoding="utf-8") as out:
+              reader = csv.reader(proc.stdout)
+              next(reader, None)
+              for row in reader:
+                  if len(row) < 4:
+                      continue
+                  fen = row[1]
+                  moves = row[2].split()
+                  rating = int(row[3]) if row[3].isdigit() else 0
 
-      - name: 8. Derby Match: AlphaFish-Go vs AlphaFish-Rust
-        if: ${{ github.event.inputs.mode == 'derby' }}
-        run: |
-          # Собираем первый Rust-движок на Linux
-          cd alphafish-rust
-          RUSTFLAGS="-C target-cpu=native" cargo build --release
-          cp target/release/alphafish ../alphafish-go/alphafish-rust-bin
-          chmod +x ../alphafish-go/alphafish-rust-bin
-
-          # Запускаем матч через встроенную арену Go-движка
-          cd ../alphafish-go
-          GAMES="${{ github.event.inputs.derby_games || '20' }}"
-          ./alphafish-go --arena ./alphafish-rust-bin "$GAMES" 10000 100
-
-      - name: 9. Upload Derby PGN Results
-        if: ${{ github.event.inputs.mode == 'derby' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: derby-pgn-results
-          path: alphafish-go/arena_games.pgn
-          if-no-files-found: ignore
-
-      - name: 10. Setup & Run Lichess Bot (DarkOnBot / BotLi)
-        if: ${{ github.event.inputs.mode == 'bot' || github.event_name == 'schedule' }}
-        env:
-          LICHESS_TOKEN: ${{ secrets.LICHESS_TOKEN }}
-        run: |
-          if [ -z "$LICHESS_TOKEN" ]; then
-            echo "LICHESS_TOKEN не задан в Secrets репозитория! Пропускаем запуск бота."
-            exit 0
-          fi
-
-          git clone --depth 1 https://github.com botli
-          cd botli
-          pip install -r requirements.txt
-
-          mkdir -p engines
-          cp ../alphafish-go/alphafish-go engines/alphafish-go
-          cp -f ../alphafish-go/noksiy.nnue engines/noksiy.nnue || true
-          cp -f ../alphafish-go/book.bin engines/book.bin || true
-          cp -f ../alphafish-go/learned_puzzles.bin engines/learned_puzzles.bin || true
-          chmod +x engines/alphafish-go
-
-          cat <<EOF > config.yml
-          token: "$LICHESS_TOKEN"
-          url: "https://lichess.org"
-
-          engine:
-            dir: "./engines"
-            name: "alphafish-go"
-            working_dir: "./engines"
-            protocol: "uci"
-            ponder: true
-            polyglot:
-              enabled: false
-            uci_options:
-              Hash: 256
-              Threads: 4
-              EvalFile: "noksiy.nnue"
-              BookFile: "book.bin"
-              OwnBook: true
-              SyzygyEnabled: true
-
-          challenge:
-            concurrency: 1
-            sort_by: "best"
-            accept_bot: true
-            only_bot: false
-            max_increment: 180
-            min_increment: 0
-            max_base: 1800
-            min_base: 0
-            variants:
-              - standard
-            time_controls:
-              - bullet
-              - blitz
-              - rapid
-            modes:
-              - casual
-              - rated
-
-          matchmaking:
-            allow_matchmaking: true
-            challenge_variant: "standard"
-            challenge_timeout: 30
-            challenge_initial_time:
-              - 60
-              - 180
-            challenge_increment:
-              - 0
-              - 1
-              - 2
-            opponent_min_rating: 2200
-            opponent_max_rating: 3100
-            opponent_rating_difference: 400
-            rating_preference: "high"
-            opponent_allow_tos_violation: false
-            challenge_mode: "rated"
-            challenge_filter: "none"
+                  if 1500 <= rating <= 3300 and len(moves) >= 2:
+                      try:
+                          board = chess.Board(fen)
+                          board.push_uci(moves[0])
+                          active_fen = board.fen()
+                          best_reply = moves[1]
+                          res = '"1-0"' if board.turn == chess.WHITE else '"0-1"'
+                          out.write(f"{active_fen} bm {best_reply}; c9 {res}; rating {rating};\n")
+                          saved += 1
+                          if saved % 25000 == 0:
+                              print(f"Extracted {saved}/{limit} puzzles...")
+                          if saved >= limit:
+                              break
+                      except Exception:
+                          continue
+          proc.terminate()
+          print(f"Done! Total extracted puzzles (1500-3300): {saved}")
           EOF
 
-          python3 user_interface.py --upgrade matchmaking
+      - name: 8. Engine Solves & Memorizes Puzzles with Retry Loop (1500-3300 Elo)
+        working-directory: alphafish-go
+        run: |
+          SOLVE_CNT="${{ github.event.inputs.engine_solve_count || '2000' }}"
+          ./alphafish-go --solve-db lichess_1500_3300.epd "$SOLVE_CNT" 60
+
+      - name: 9. Train & Quantize New NNUE File (custom_net.nnue)
+        working-directory: alphafish-go
+        run: |
+          EPOCHS="${{ github.event.inputs.train_epochs || '12' }}"
+          python3 -c "from scripts.train_nnue_from_puzzles import train; train(epd_path='lichess_1500_3300.epd', epochs=int('$EPOCHS'))"
+
+      - name: 10. Verify New NNUE in Engine Benchmark
+        working-directory: alphafish-go
+        run: |
+          printf "uci\nsetoption name EvalFile value custom_net.nnue\nisready\nbench\nquit\n" | ./alphafish-go
+
+      - name: 11. Commit New NNUE & Learned Tactical Book
+        working-directory: alphafish-go
+        run: |
+          rm -f lichess_1500_3300.epd
+          git config user.name "AlphaFish-NNUE-Trainer"
+          git config user.email "trainer@https://github.com"
+          git add custom_net.nnue learned_puzzles.bin || true
+          git commit -m "chore(nnue): train custom_net.nnue and memorize 1500-3300 Lichess puzzles" || echo "No changes"
+          git push || echo "Skip push"
