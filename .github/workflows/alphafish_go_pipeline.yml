@@ -1,18 +1,18 @@
-name: AlphaFish-Go Full Lichess DB (1500-3300) & NNUE Trainer
+name: LogicFish Full Lichess DB (1500-3300) & NNUE Trainer
 
 on:
   workflow_dispatch:
     inputs:
       nnue_samples:
-        description: 'Сколько задач (1500-3300 Эло) выгрузить из базы Lichess для обучения NNUE'
+        description: 'Сколько задач (1500-3300 Эло) выгрузить из базы Lichess'
         required: false
         default: '150000'
       engine_solve_count:
-        description: 'Сколько задач прогнать через движок с повторными попытками (--solve-db)'
+        description: 'Сколько задач решить движком с повторами (--solve-db)'
         required: false
         default: '2000'
       train_epochs:
-        description: 'Количество эпох обучения custom_net.nnue'
+        description: 'Эпохи обучения custom_net.nnue'
         required: false
         default: '12'
   schedule:
@@ -27,105 +27,176 @@ jobs:
     timeout-minutes: 240
 
     steps:
-      - name: 1. Checkout AlphaFish-Go
+      - name: 1. Checkout LogicFish
         uses: actions/checkout@v4
         with:
-          path: alphafish-go
+          path: logicfish
 
-      - name: 2. Setup Go
+      - name: 2. Checkout Base Weights
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: kl12lanl/alphasfish
+          path: alphafish-base
+
+      - name: 3. Copy Base NNUE & Book
+        run: |
+          [ ! -f logicfish/noksiy.nnue ] && [ -f alphafish-base/noksiy.nnue ] && cp -f alphafish-base/noksiy.nnue logicfish/noksiy.nnue || true
+          [ ! -f logicfish/book.bin ] && [ -f alphafish-base/book.bin ] && cp -f alphafish-base/book.bin logicfish/book.bin || true
+
+      - name: 4. Setup Go
         uses: actions/setup-go@v5
         with:
           go-version: '1.23'
 
-      - name: 3. Setup Python 3.11
+      - name: 5. Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: 4. Install PyTorch, python-chess & zstd
+      - name: 6. Install Dependencies
         run: |
           sudo apt-get update && sudo apt-get install -y zstd curl
-          pip install --quiet numpy chess torch --extra-index-url https://pytorch.org
+          pip install --quiet numpy chess
+          pip install --quiet torch --extra-index-url https://pytorch.org
 
-      - name: 5. Fetch base weights if missing
+      - name: 7. Build LogicFish Engine
+        working-directory: logicfish
         run: |
-          if [ ! -f alphafish-go/noksiy.nnue ]; then
-            git clone --depth 1 https://github.com alphafish-rust
-            cp -f alphafish-rust/noksiy.nnue alphafish-go/noksiy.nnue || true
-            cp -f alphafish-rust/book.bin alphafish-go/book.bin || true
+          if grep -q "func NewStartPos" main.go && [ -f board.go ]; then
+            rm -f board.go eval.go movegen.go
           fi
-
-      - name: 6. Build AlphaFish-Go Engine
-        working-directory: alphafish-go
-        run: |
           go mod tidy || true
-          go build -ldflags="-s -w" -o alphafish-go .
-          chmod +x alphafish-go
+          go build -ldflags="-s -w" -o logicfish .
+          chmod +x logicfish
 
-      - name: 7. Stream & Filter Lichess Puzzles (Rating 1500 - 3300)
-        working-directory: alphafish-go
+      - name: 8. Filter Lichess Puzzles (1500-3300)
+        working-directory: logicfish
+        env:
+          LIMIT: ${{ github.event.inputs.nnue_samples || '150000' }}
         run: |
-          LIMIT="${{ github.event.inputs.nnue_samples || '150000' }}"
-          python3 - <<EOF
-          import subprocess, csv, chess
-
-          limit = int("$LIMIT")
-          print(f"Downloading & filtering {limit} Lichess puzzles in rating range 1500..3300...")
-          cmd = "curl -sL https://lichess.org | zstd -d -c"
-          proc = subprocess.Popen(cmd, shell=True, stdout=subprocess.PIPE, text=True, errors="ignore")
-
+          python3 -c '
+          import os, subprocess, csv, chess
+          limit = int(os.environ.get("LIMIT", "150000"))
+          url = "https://" + "database.lichess.org/lichess_db_puzzle.csv.zst"
+          proc = subprocess.Popen(["bash", "-c", f"curl -sL {url} | zstd -d -c"], stdout=subprocess.PIPE, text=True, errors="ignore")
           saved = 0
           with open("lichess_1500_3300.epd", "w", encoding="utf-8") as out:
               reader = csv.reader(proc.stdout)
               next(reader, None)
               for row in reader:
-                  if len(row) < 4:
-                      continue
-                  fen = row[1]
-                  moves = row[2].split()
-                  rating = int(row[3]) if row[3].isdigit() else 0
-
+                  if len(row) < 4: continue
+                  fen, moves, rating = row[1], row[2].split(), int(row[3]) if row[3].isdigit() else 0
                   if 1500 <= rating <= 3300 and len(moves) >= 2:
                       try:
-                          board = chess.Board(fen)
-                          board.push_uci(moves[0])
-                          active_fen = board.fen()
-                          best_reply = moves[1]
-                          res = '"1-0"' if board.turn == chess.WHITE else '"0-1"'
-                          out.write(f"{active_fen} bm {best_reply}; c9 {res}; rating {rating};\n")
+                          b = chess.Board(fen)
+                          b.push_uci(moves[0])
+                          res = "\"1-0\"" if b.turn == chess.WHITE else "\"0-1\""
+                          out.write(f"{b.fen()} bm {moves[1]}; c9 {res}; rating {rating};\n")
                           saved += 1
-                          if saved % 25000 == 0:
-                              print(f"Extracted {saved}/{limit} puzzles...")
-                          if saved >= limit:
-                              break
-                      except Exception:
-                          continue
+                          if saved % 25000 == 0: print(f"Extracted {saved}/{limit}")
+                          if saved >= limit: break
+                      except Exception: continue
           proc.terminate()
-          print(f"Done! Total extracted puzzles (1500-3300): {saved}")
-          EOF
+          print(f"Total extracted: {saved}")
+          '
 
-      - name: 8. Engine Solves & Memorizes Puzzles with Retry Loop (1500-3300 Elo)
-        working-directory: alphafish-go
+      - name: 9. Engine Solves & Memorizes Puzzles
+        working-directory: logicfish
         run: |
           SOLVE_CNT="${{ github.event.inputs.engine_solve_count || '2000' }}"
-          ./alphafish-go --solve-db lichess_1500_3300.epd "$SOLVE_CNT" 60
+          ./logicfish --solve-db lichess_1500_3300.epd "$SOLVE_CNT" 60
 
-      - name: 9. Train & Quantize New NNUE File (custom_net.nnue)
-        working-directory: alphafish-go
+      - name: 10. Train & Quantize NNUE
+        working-directory: logicfish
+        env:
+          EPOCHS: ${{ github.event.inputs.train_epochs || '12' }}
         run: |
-          EPOCHS="${{ github.event.inputs.train_epochs || '12' }}"
-          python3 -c "from scripts.train_nnue_from_puzzles import train; train(epd_path='lichess_1500_3300.epd', epochs=int('$EPOCHS'))"
+          python3 -c '
+          import os, struct, random, numpy as np, torch, torch.nn as nn
+          NF, HS, QA, QB, SC = 768, 256, 255, 64, 400.0
+          PM = {"P":0,"N":1,"B":2,"R":3,"Q":4,"K":5,"p":6,"n":7,"b":8,"r":9,"q":10,"k":11}
+          def f2f(fen):
+              p = fen.split()
+              s = 0 if (len(p)>1 and p[1]=="w") else 1
+              wf, bf, r, f = [], [], 7, 0
+              for ch in p[0]:
+                  if ch == "/": r -= 1; f = 0
+                  elif ch.isdigit(): f += int(ch)
+                  else:
+                      c, sq = PM[ch], r*8+f
+                      col, pc = c//6, c%6
+                      wf.append((col*6+pc)*64+sq); bf.append(((col^1)*6+pc)*64+(sq^56)); f += 1
+              return s, wf, bf
+          class Net(nn.Module):
+              def __init__(self):
+                  super().__init__()
+                  self.ft = nn.EmbeddingBag(NF, HS, mode="sum")
+                  self.out = nn.Linear(HS*2, 1)
+              def forward(self, ui, uo, ti, to):
+                  return self.out(torch.cat([torch.clamp(self.ft(ui,uo),0,1), torch.clamp(self.ft(ti,to),0,1)], 1)).squeeze(-1)*SC
+              def load_q(self, path):
+                  if not os.path.exists(path): return
+                  with open(path, "rb") as f:
+                      if os.path.getsize(path) == 394816: f.read(60)
+                      fw = np.frombuffer(f.read(NF*HS*2), dtype=np.int16).reshape(NF, HS)
+                      fb = np.frombuffer(f.read(HS*2), dtype=np.int16)
+                      ow = np.frombuffer(f.read(HS*4), dtype=np.int16)
+                      ob = struct.unpack("<i", f.read(4))[0]
+                  with torch.no_grad():
+                      self.ft.weight.copy_(torch.from_numpy((fw.astype(np.float32)+fb.astype(np.float32)/32.0)/QA))
+                      self.out.weight.copy_(torch.from_numpy(ow.astype(np.float32)/QB).unsqueeze(0))
+                      self.out.bias.copy_(torch.tensor([ob/(QA*QB)], dtype=torch.float32))
+              def save_q(self, path):
+                  with torch.no_grad():
+                      fw = np.clip(np.round(self.ft.weight.cpu().numpy()*QA), -32000, 32000).astype("<i2")
+                      fb = np.zeros(HS, dtype="<i2")
+                      ow = np.clip(np.round(self.out.weight.squeeze(0).cpu().numpy()*QB), -32000, 32000).astype("<i2")
+                      ob = int(round(self.out.bias.item()*QA*QB))
+                  with open(path, "wb") as f:
+                      f.write(fw.tobytes()); f.write(fb.tobytes()); f.write(ow.tobytes()); f.write(struct.pack("<i", ob))
+                  print(f"Saved {path} ({os.path.getsize(path)} bytes)")
+          samples = []
+          with open("lichess_1500_3300.epd", "r", encoding="utf-8", errors="ignore") as f:
+              for l in f:
+                  if not l.strip(): continue
+                  fen = l.split(" bm ")[0].strip()
+                  rw = 1.0 if "\"1-0\"" in l else (0.0 if "\"0-1\"" in l else 0.5)
+                  try:
+                      s, wf, bf = f2f(fen)
+                      samples.append((wf if s==0 else bf, bf if s==0 else wf, rw if s==0 else 1.0-rw))
+                  except Exception: continue
+          if not samples: raise SystemExit(0)
+          ep_cnt = int(os.environ.get("EPOCHS", "12"))
+          net = Net()
+          net.load_q("custom_net.nnue" if os.path.exists("custom_net.nnue") else "noksiy.nnue")
+          opt = torch.optim.AdamW(net.parameters(), lr=5e-4, weight_decay=1e-5)
+          for ep in range(1, ep_cnt+1):
+              random.shuffle(samples)
+              tl, b = 0.0, 0
+              for i in range(0, len(samples), 256):
+                  batch = samples[i:i+256]
+                  ui, uo, ti, to, y = [], [0], [], [0], []
+                  for uf, tf, tgt in batch:
+                      ui.extend(uf); uo.append(len(ui)); ti.extend(tf); to.append(len(ti)); y.append(tgt)
+                  opt.zero_grad()
+                  loss = torch.mean((torch.sigmoid(net(torch.tensor(ui), torch.tensor(uo[:-1]), torch.tensor(ti), torch.tensor(to[:-1]))/400.0) - torch.tensor(y))**2)
+                  loss.backward(); opt.step()
+                  tl += loss.item(); b += 1
+              print(f"Epoch {ep}/{ep_cnt} | Loss: {tl/max(1,b):.6f}")
+          net.save_q("custom_net.nnue")
+          '
 
-      - name: 10. Verify New NNUE in Engine Benchmark
-        working-directory: alphafish-go
+      - name: 11. Verify New NNUE in Benchmark
+        working-directory: logicfish
         run: |
-          printf "uci\nsetoption name EvalFile value custom_net.nnue\nisready\nbench\nquit\n" | ./alphafish-go
+          printf "uci\nsetoption name EvalFile value custom_net.nnue\nisready\nbench\nquit\n" | ./logicfish
 
-      - name: 11. Commit New NNUE & Learned Tactical Book
-        working-directory: alphafish-go
+      - name: 12. Commit NNUE & Learned Puzzles
+        working-directory: logicfish
         run: |
           rm -f lichess_1500_3300.epd
-          git config user.name "AlphaFish-NNUE-Trainer"
+          git config user.name "LogicFish-NNUE-Trainer"
           git config user.email "trainer@https://github.com"
           git add custom_net.nnue learned_puzzles.bin || true
           git commit -m "chore(nnue): train custom_net.nnue and memorize 1500-3300 Lichess puzzles" || echo "No changes"
