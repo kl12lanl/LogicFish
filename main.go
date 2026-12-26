@@ -851,7 +851,7 @@ egB += 50
 if phase > 24 {
 phase = 24
 }
-score := ((mgW-mgB)phase + (egW-egB)(24-phase)) / 24
+	phase += phaseWeight p
 if pos.Side == Black {
 score = -score
 }
