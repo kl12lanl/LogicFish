@@ -1,0 +1,29 @@
+# LogicFish-Rust
+
+Прототип шахматного движка на Rust с UCI-интерфейсом.
+
+## Сборка
+
+```bash
+cargo build --release
+```
+
+Исполняемый файл: `target/release/logicfish_rust`.
+
+## Запуск
+
+```bash
+./target/release/logicfish_rust
+```
+
+Основные UCI-команды:
+
+- `uci`
+- `isready`
+- `ucinewgame`
+- `position startpos`
+- `position startpos moves e2e4 e7e5`
+- `go depth 5`
+- `go movetime 1000`
+- `perft 1`
+- `quit`
