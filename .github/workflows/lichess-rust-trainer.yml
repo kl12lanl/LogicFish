@@ -218,7 +218,7 @@ jobs:
                   else:
                       move = stockfish.play(
                           board,
-                          chess.engine.Limit(milliseconds=move_ms),
+                          chess.engine.Limit(time=move_ms / 1000.0),
                       ).move
 
                   if move is None:
