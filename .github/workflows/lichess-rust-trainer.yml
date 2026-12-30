@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       limit:
-        description: "Maximum puzzles to solve"
+        description: "Puzzles to solve (hard-capped at 1000 per run)"
         required: false
         default: "1000"
       movetime_ms:
@@ -62,12 +62,17 @@ jobs:
           zstd -d -c lichess_db_puzzle.csv.zst \
             | python3 -c '
           import csv, chess, os, sys
-          limit = int(os.environ.get("LIMIT", "1000"))
+          requested = int(os.environ.get("LIMIT", "1000"))
+          limit = max(1, min(requested, 1000))
+          if requested > limit:
+              print(f"Requested {requested}; limiting this run to {limit} puzzles")
           count = 0
           reader = csv.reader(sys.stdin)
           next(reader, None)
           with open("rust/lichess.epd", "w", encoding="utf-8") as out:
               for row in reader:
+                  if count >= limit:
+                      continue
                   if len(row) < 5:
                       continue
                   rating = int(row[3]) if row[3].isdigit() else 0
@@ -79,8 +84,6 @@ jobs:
                       board.push_uci(moves[0])
                       out.write(f"{board.fen()} bm {moves[1]}; rating {rating};\n")
                       count += 1
-                      if count >= limit:
-                          break
                   except Exception:
                       continue
           print(f"Prepared {count} puzzles")
@@ -109,13 +112,31 @@ jobs:
           LIMIT: ${{ github.event.inputs.limit || '1000' }}
           MOVETIME_MS: ${{ github.event.inputs.movetime_ms || '100' }}
         run: |
+          set -o pipefail
           if [ "${{ github.event_name }}" = "issues" ]; then
-            output="$(./target/release/logicfish_rust --train-puzzles lichess.epd 1 "$MOVETIME_MS" learned_moves.txt)"
+            ./target/release/logicfish_rust --train-puzzles lichess.epd 1 "$MOVETIME_MS" learned_moves.txt \
+              | tee rust-train-result.txt
           else
-            output="$(./target/release/logicfish_rust --train-puzzles lichess.epd "$LIMIT" "$MOVETIME_MS" learned_moves.txt)"
+            requested_limit="$LIMIT"
+            if ! [[ "$requested_limit" =~ ^[0-9]+$ ]]; then
+              echo "limit must be a positive integer" >&2
+              exit 1
+            fi
+            safe_limit=$(( requested_limit > 1000 ? 1000 : requested_limit ))
+            echo "Training up to $safe_limit puzzles"
+            ./target/release/logicfish_rust --train-puzzles lichess.epd "$safe_limit" "$MOVETIME_MS" learned_moves.txt \
+              | tee rust-train-result.txt
           fi
-          echo "$output" > rust-train-result.txt
-          printf '%s\n' "$output"
+
+      - name: Commit learned puzzle memory
+        if: github.event_name != 'issues'
+        run: |
+          rm -f lichess_db_puzzle.csv.zst rust/lichess.epd
+          git config user.name "LogicFish Trainer"
+          git config user.email "trainer@github.com"
+          git add rust/learned_moves.txt
+          git diff --cached --quiet || git commit -m "chore(rust): update learned Lichess puzzle memory"
+          git push
 
       - name: Play against Stockfish Elo 2200
         if: github.event_name != 'issues'
@@ -252,14 +273,13 @@ jobs:
               )
           PY
 
-      - name: Commit learned puzzle memory
+      - name: Commit match results
         if: github.event_name != 'issues'
         run: |
-          rm -f lichess_db_puzzle.csv.zst rust/lichess.epd
           git config user.name "LogicFish Trainer"
           git config user.email "trainer@github.com"
-          git add rust/learned_moves.txt rust/arena_games.pgn rust/arena_summary.txt
-          git diff --cached --quiet || git commit -m "chore(rust): update learned Lichess puzzle memory"
+          git add rust/arena_games.pgn rust/arena_summary.txt
+          git diff --cached --quiet || git commit -m "chore(rust): save Stockfish arena results"
           git push
 
       - name: Report issue result

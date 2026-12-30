@@ -11,7 +11,10 @@ use std::time::{Duration, Instant};
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() >= 2 && args[1] == "--train-puzzles" {
-        train_puzzles(&args);
+        if let Err(error) = train_puzzles(&args) {
+            eprintln!("{error}");
+            std::process::exit(1);
+        }
         return;
     }
 
@@ -191,12 +194,13 @@ fn main() {
     }
 }
 
-fn train_puzzles(args: &[String]) {
+fn train_puzzles(args: &[String]) -> Result<(), String> {
     let epd_path = args.get(2).map(String::as_str).unwrap_or("lichess.epd");
-    let limit = args
+    let requested_limit = args
         .get(3)
         .and_then(|value| value.parse::<usize>().ok())
         .unwrap_or(1000);
+    let limit = requested_limit.clamp(1, 1000);
     let movetime_ms = args
         .get(4)
         .and_then(|value| value.parse::<u64>().ok())
@@ -206,10 +210,8 @@ fn train_puzzles(args: &[String]) {
         .map(String::as_str)
         .unwrap_or("learned_moves.txt");
 
-    let Ok(epd) = std::fs::read_to_string(epd_path) else {
-        eprintln!("Cannot read puzzle file: {epd_path}");
-        return;
-    };
+    let epd = std::fs::read_to_string(epd_path)
+        .map_err(|error| format!("Cannot read puzzle file {epd_path}: {error}"))?;
 
     let stop = Arc::new(AtomicBool::new(false));
     let mut searcher = Searcher::new(stop);
@@ -237,16 +239,22 @@ fn train_puzzles(args: &[String]) {
                 solved += 1;
             }
         }
+        if processed % 25 == 0 {
+            searcher
+                .save_learned(memory_path)
+                .map_err(|error| format!("Cannot checkpoint learned moves: {error}"))?;
+            println!("Progress: {processed}/{limit} puzzles, solved {solved}");
+        }
     }
 
-    if let Err(error) = searcher.save_learned(memory_path) {
-        eprintln!("Cannot save learned moves: {error}");
-        return;
-    }
+    searcher
+        .save_learned(memory_path)
+        .map_err(|error| format!("Cannot save learned moves: {error}"))?;
     println!(
         "Processed {} puzzles, solved {}, saved memory: {}",
         processed, solved, memory_path
     );
+    Ok(())
 }
 
 #[cfg(test)]
