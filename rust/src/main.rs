@@ -25,6 +25,9 @@ fn main() {
                 println!("uciok");
             }
             "isready" => println!("readyok"),
+            "setoption" => {
+                let _ = parts.collect::<Vec<_>>();
+            }
             "ucinewgame" => {
                 pos = Position::start();
                 stop.store(false, Ordering::Relaxed);
@@ -53,6 +56,11 @@ fn main() {
                 stop.store(false, Ordering::Relaxed);
                 let mut depth = 6;
                 let mut movetime = None;
+                let mut wtime = None;
+                let mut btime = None;
+                let mut winc = 0u64;
+                let mut binc = 0u64;
+                let mut movestogo = None;
                 let args: Vec<&str> = parts.collect();
                 let mut i = 0;
                 while i < args.len() {
@@ -72,38 +80,86 @@ fn main() {
                             }
                             i += 2;
                         }
+                        "wtime" => {
+                            wtime = args.get(i + 1).and_then(|value| value.parse::<u64>().ok());
+                            i += 2;
+                        }
+                        "btime" => {
+                            btime = args.get(i + 1).and_then(|value| value.parse::<u64>().ok());
+                            i += 2;
+                        }
+                        "winc" => {
+                            winc = args
+                                .get(i + 1)
+                                .and_then(|value| value.parse::<u64>().ok())
+                                .unwrap_or(0);
+                            i += 2;
+                        }
+                        "binc" => {
+                            binc = args
+                                .get(i + 1)
+                                .and_then(|value| value.parse::<u64>().ok())
+                                .unwrap_or(0);
+                            i += 2;
+                        }
+                        "movestogo" => {
+                            movestogo = args.get(i + 1).and_then(|value| value.parse::<u64>().ok());
+                            i += 2;
+                        }
                         "infinite" => i += 1,
                         _ => i += 1,
                     }
                 }
-                let deadline = movetime.map(|duration| Instant::now() + duration);
-                let mut searcher = Searcher::new(stop.clone());
-                let started = Instant::now();
-                let mut best_move = None;
-                for current_depth in 1..=depth {
-                    if deadline.is_some_and(|deadline| Instant::now() >= deadline) {
-                        break;
-                    }
-                    if let Some((mv, score)) = searcher.root(&pos, current_depth) {
-                        best_move = Some(mv);
-                        let elapsed_ms = started.elapsed().as_millis().max(1) as u64;
-                        println!(
-                            "info depth {} score cp {} nodes {} nps {} pv {}",
-                            current_depth,
-                            score,
-                            searcher.nodes,
-                            searcher.nodes * 1000 / elapsed_ms,
-                            mv
-                        );
-                    }
-                    if stop.load(Ordering::Relaxed) {
-                        break;
+
+                if movetime.is_none() {
+                    let (time, inc) = if pos.side == board::WHITE {
+                        (wtime, winc)
+                    } else {
+                        (btime, binc)
+                    };
+                    if let Some(time) = time {
+                        let moves = movestogo.unwrap_or(25).max(1);
+                        let mut alloc = time / moves + inc * 3 / 4;
+                        alloc = alloc.min(time / 2).max(10);
+                        movetime = Some(Duration::from_millis(alloc));
                     }
                 }
-                println!(
-                    "bestmove {}",
-                    best_move.map_or("0000".to_string(), |mv| mv.to_string())
-                );
+
+                let search_pos = pos.clone();
+                let search_stop = stop.clone();
+                std::thread::spawn(move || {
+                    let deadline = movetime.map(|duration| Instant::now() + duration);
+                    let mut searcher = Searcher::new(search_stop);
+                    searcher.set_deadline(deadline);
+                    let started = Instant::now();
+                    let mut best_move = None;
+                    for current_depth in 1..=depth {
+                        if let Some(deadline) = deadline {
+                            if Instant::now() >= deadline {
+                                break;
+                            }
+                        }
+                        if let Some((mv, score)) = searcher.root(&search_pos, current_depth) {
+                            best_move = Some(mv);
+                            let elapsed_ms = started.elapsed().as_millis().max(1) as u64;
+                            println!(
+                                "info depth {} score cp {} nodes {} nps {} pv {}",
+                                current_depth,
+                                score,
+                                searcher.nodes,
+                                searcher.nodes * 1000 / elapsed_ms,
+                                mv
+                            );
+                        }
+                        if searcher.is_stopped() {
+                            break;
+                        }
+                    }
+                    println!(
+                        "bestmove {}",
+                        best_move.map_or("0000".to_string(), |mv| mv.to_string())
+                    );
+                });
             }
             "stop" => stop.store(true, Ordering::Relaxed),
             "perft" => {

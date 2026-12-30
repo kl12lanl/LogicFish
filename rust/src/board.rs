@@ -37,6 +37,13 @@ pub struct Move {
 }
 
 impl Move {
+    pub fn is_capture(&self, pos: &Position) -> bool {
+        self.kind == MoveKind::EnPassant
+            || pos
+                .piece_on(self.to)
+                .is_some_and(|piece| piece.color != pos.side)
+    }
+
     pub fn normal(from: usize, to: usize) -> Self {
         Self {
             from,
