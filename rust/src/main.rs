@@ -9,6 +9,12 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    if args.len() >= 2 && args[1] == "--train-puzzles" {
+        train_puzzles(&args);
+        return;
+    }
+
     let stdin = io::stdin();
     let mut pos = Position::start();
     let stop = Arc::new(AtomicBool::new(false));
@@ -24,6 +30,7 @@ fn main() {
                 println!("option name Hash type spin default 64 min 1 max 4096");
                 println!("uciok");
             }
+
             "isready" => println!("readyok"),
             "setoption" => {
                 let _ = parts.collect::<Vec<_>>();
@@ -131,6 +138,8 @@ fn main() {
                     let deadline = movetime.map(|duration| Instant::now() + duration);
                     let mut searcher = Searcher::new(search_stop);
                     searcher.set_deadline(deadline);
+                    searcher.load_learned("rust/learned_moves.txt");
+                    searcher.load_learned("learned_moves.txt");
                     let started = Instant::now();
                     let mut best_move = None;
                     for current_depth in 1..=depth {
@@ -180,6 +189,64 @@ fn main() {
             _ => {}
         }
     }
+}
+
+fn train_puzzles(args: &[String]) {
+    let epd_path = args.get(2).map(String::as_str).unwrap_or("lichess.epd");
+    let limit = args
+        .get(3)
+        .and_then(|value| value.parse::<usize>().ok())
+        .unwrap_or(1000);
+    let movetime_ms = args
+        .get(4)
+        .and_then(|value| value.parse::<u64>().ok())
+        .unwrap_or(100);
+    let memory_path = args
+        .get(5)
+        .map(String::as_str)
+        .unwrap_or("learned_moves.txt");
+
+    let Ok(epd) = std::fs::read_to_string(epd_path) else {
+        eprintln!("Cannot read puzzle file: {epd_path}");
+        return;
+    };
+
+    let stop = Arc::new(AtomicBool::new(false));
+    let mut searcher = Searcher::new(stop);
+    searcher.load_learned(memory_path);
+    let mut solved = 0;
+    let mut processed = 0;
+
+    for line in epd.lines() {
+        if processed >= limit {
+            break;
+        }
+        let Some((fen, rest)) = line.split_once(" bm ") else {
+            continue;
+        };
+        let expected = rest.split(';').next().unwrap_or("").trim();
+        if expected.is_empty() {
+            continue;
+        }
+        let pos = Position::from_fen(fen);
+        processed += 1;
+        searcher.set_deadline(Some(Instant::now() + Duration::from_millis(movetime_ms)));
+        if let Some((mv, _)) = searcher.root(&pos, 8) {
+            if mv.to_string() == expected {
+                searcher.remember(&pos, mv);
+                solved += 1;
+            }
+        }
+    }
+
+    if let Err(error) = searcher.save_learned(memory_path) {
+        eprintln!("Cannot save learned moves: {error}");
+        return;
+    }
+    println!(
+        "Processed {} puzzles, solved {}, saved memory: {}",
+        processed, solved, memory_path
+    );
 }
 
 #[cfg(test)]

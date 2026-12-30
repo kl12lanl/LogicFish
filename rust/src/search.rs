@@ -23,6 +23,7 @@ struct TTEntry {
 
 pub struct Searcher {
     tt: HashMap<u64, TTEntry>,
+    learned: HashMap<u64, Move>,
     stop: Arc<AtomicBool>,
     deadline: Option<Instant>,
     pub nodes: u64,
@@ -32,6 +33,7 @@ impl Searcher {
     pub fn new(stop: Arc<AtomicBool>) -> Self {
         Self {
             tt: HashMap::new(),
+            learned: HashMap::new(),
             stop,
             deadline: None,
             nodes: 0,
@@ -40,6 +42,39 @@ impl Searcher {
 
     pub fn set_deadline(&mut self, deadline: Option<Instant>) {
         self.deadline = deadline;
+    }
+
+    pub fn load_learned(&mut self, path: &str) {
+        let Ok(text) = std::fs::read_to_string(path) else {
+            return;
+        };
+        for line in text.lines() {
+            let mut fields = line.split_whitespace();
+            let (Some(key), Some(uci)) = (fields.next(), fields.next()) else {
+                continue;
+            };
+            let Ok(key) = u64::from_str_radix(key, 16) else {
+                continue;
+            };
+            let Some(mv) = Move::from_uci(uci) else {
+                continue;
+            };
+            self.learned.insert(key, mv);
+        }
+    }
+
+    pub fn remember(&mut self, pos: &Position, mv: Move) {
+        self.learned.insert(pos.key(), mv);
+    }
+
+    pub fn save_learned(&self, path: &str) -> std::io::Result<()> {
+        let mut rows: Vec<_> = self.learned.iter().collect();
+        rows.sort_by_key(|(key, _)| **key);
+        let mut text = String::new();
+        for (key, mv) in rows {
+            text.push_str(&format!("{key:016x} {}\n", mv));
+        }
+        std::fs::write(path, text)
     }
 
     pub fn is_stopped(&self) -> bool {
@@ -202,7 +237,11 @@ impl Searcher {
 
     pub fn root(&mut self, pos: &Position, depth: i32) -> Option<(Move, i32)> {
         let mut moves = pos.generate_moves();
-        let tt_move = self.tt.get(&pos.key()).and_then(|entry| entry.best);
+        let tt_move = self
+            .tt
+            .get(&pos.key())
+            .and_then(|entry| entry.best)
+            .or_else(|| self.learned.get(&pos.key()).copied());
         moves = self.ordered_moves(pos, moves, tt_move);
 
         let mut best_move = None;

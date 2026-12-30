@@ -8,6 +8,9 @@
 Поиск использует PVS, quiescence и MVV-style ordering; поддерживает
 `movetime`, clock/increment и остановку через `stop`.
 
+`--train-puzzles` загружает EPD-задачи, проверяет их движком и сохраняет
+решённые позиции в `learned_moves.txt`.
+
 ## Сборка
 
 ```bash

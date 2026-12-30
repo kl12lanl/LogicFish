@@ -1,0 +1,136 @@
+name: LogicFish Rust Lichess Trainer
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Maximum puzzles to solve"
+        required: false
+        default: "1000"
+      movetime_ms:
+        description: "Milliseconds per puzzle"
+        required: false
+        default: "100"
+  schedule:
+    - cron: "0 4 * * *"
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  train-and-solve:
+    if: github.event_name != 'issues' || github.event.label.name == 'lichess-puzzle'
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install puzzle tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zstd
+          python3 -m pip install --quiet chess
+
+      - name: Build Rust engine
+        working-directory: rust
+        run: cargo build --release
+
+      - name: Prepare Lichess puzzle database
+        if: github.event_name != 'issues'
+        env:
+          LIMIT: ${{ github.event.inputs.limit || '1000' }}
+        run: |
+          curl -fL --retry 3 \
+            "https://database.lichess.org/lichess_db_puzzle.csv.zst" \
+            -o lichess_db_puzzle.csv.zst
+          zstd -d -c lichess_db_puzzle.csv.zst \
+            | python3 -c '
+          import csv, chess, os, sys
+          limit = int(os.environ.get("LIMIT", "1000"))
+          count = 0
+          reader = csv.reader(sys.stdin)
+          next(reader, None)
+          with open("rust/lichess.epd", "w", encoding="utf-8") as out:
+              for row in reader:
+                  if len(row) < 5:
+                      continue
+                  rating = int(row[3]) if row[3].isdigit() else 0
+                  moves = row[2].split()
+                  if not (1500 <= rating <= 3300 and len(moves) >= 2):
+                      continue
+                  try:
+                      board = chess.Board(row[1])
+                      board.push_uci(moves[0])
+                      out.write(f"{board.fen()} bm {moves[1]}; rating {rating};\n")
+                      count += 1
+                      if count >= limit:
+                          break
+                  except Exception:
+                      continue
+          print(f"Prepared {count} puzzles")
+          '
+
+      - name: Prepare issue puzzle
+        if: github.event_name == 'issues'
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+          body = os.environ.get("ISSUE_BODY", "")
+          fen_match = re.search(r"(?m)^FEN:\s*(.+)$", body)
+          move_match = re.search(r"(?m)^BM:\s*(\S+)$", body)
+          if not fen_match or not move_match:
+              raise SystemExit("Issue must contain FEN: and BM: lines")
+          with open("rust/issue.epd", "w", encoding="utf-8") as epd:
+              epd.write(f"{fen_match.group(1).strip()} bm {move_match.group(1).strip()};\n")
+          PY
+          mv "$(pwd)/rust/issue.epd" rust/lichess.epd
+
+      - name: Solve puzzles and update memory
+        working-directory: rust
+        env:
+          LIMIT: ${{ github.event.inputs.limit || '1000' }}
+          MOVETIME_MS: ${{ github.event.inputs.movetime_ms || '100' }}
+        run: |
+          if [ "${{ github.event_name }}" = "issues" ]; then
+            output="$(./target/release/logicfish_rust --train-puzzles lichess.epd 1 "$MOVETIME_MS" learned_moves.txt)"
+          else
+            output="$(./target/release/logicfish_rust --train-puzzles lichess.epd "$LIMIT" "$MOVETIME_MS" learned_moves.txt)"
+          fi
+          echo "$output" > rust-train-result.txt
+          printf '%s\n' "$output"
+
+      - name: Commit learned puzzle memory
+        if: github.event_name != 'issues'
+        run: |
+          rm -f lichess_db_puzzle.csv.zst rust/lichess.epd
+          git config user.name "LogicFish Trainer"
+          git config user.email "trainer@github.com"
+          git add rust/learned_moves.txt
+          git diff --cached --quiet || git commit -m "chore(rust): update learned Lichess puzzle memory"
+          git push
+
+      - name: Report issue result
+        if: github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "LogicFish Trainer"
+          git config user.email "trainer@github.com"
+          git add rust/learned_moves.txt
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(rust): remember issue puzzle"
+            git push
+          fi
+          result="$(cat rust/rust-train-result.txt)"
+          gh issue comment "${{ github.event.issue.number }}" \
+            --body "LogicFish processed the labeled puzzle.\n\n\`${result}\`"
