@@ -1,0 +1,200 @@
+[Event "LogicFish training match"]
+[Site "GitHub Actions"]
+[Date "????.??.??"]
+[Round "1"]
+[White "LogicFish-Rust"]
+[Black "Stockfish 2200"]
+[Result "0-1"]
+
+1. a3 e5 2. d4 Nc6 3. dxe5 d6 4. exd6 Nf6 5. dxc7 Qd6 6. Qxd6 Bxd6 7. Ra2 h5 8. Nd2 Bg4 9. c8=Q+ Bxc8 10. Ngf3 Bf5 11. Kd1 Ng4 12. Ke1 Bxc2 13. Rg1 Rc8 14. Rh1 Nxh2 15. Nxh2 Nd4 16. Ra1 Ba4 17. Rb1 Nc2+ 18. Kd1 Nxa3+ 19. b3 Nxb1 20. bxa4 Nc3+ 21. Ke1 Nxa4 22. g4 Rxc1# 0-1
+
+[Event "LogicFish training match"]
+[Site "GitHub Actions"]
+[Date "????.??.??"]
+[Round "2"]
+[White "Stockfish 2200"]
+[Black "LogicFish-Rust"]
+[Result "1-0"]
+
+1. d4 f5 2. a3 a5 3. e3 b6 4. c4 a4 5. Qf3 d5 6. Qxd5 Qxd5 7. cxd5 h6 8. Nf3 f4 9. e4 c6 10. Bxf4 Nf6 11. Nc3 Ng4 12. dxc6 Nxc6 13. Bb5 Bb7 14. d5 Ra5 15. dxc6 Rxb5 16. cxb7 Rxb2 17. Rb1 Rxb1+ 18. Nxb1 g5 19. Be5 Kd7 20. Bxh8 Kc7 21. b8=R Kxb8 22. Nc3 b5 23. O-O e6 24. Bd4 Bxa3 25. e5 Bb2 26. Rd1 Bxc3 27. Bxc3 Ka7 28. Rc1 Kb6 29. Bb2 Ka5 30. h3 Nxf2 31. Ba1 Ne4 32. Nd4 h5 33. h4 gxh4 34. Re1 Ng3 35. Nxe6 a3 36. Kh2 Ka4 37. Nd4 b4 38. e6 a2 39. e7 Ka3 40. e8=Q Nf1+ 41. Kg1 Nd2 42. Qa8# 1-0
+
+[Event "LogicFish training match"]
+[Site "GitHub Actions"]
+[Date "????.??.??"]
+[Round "3"]
+[White "LogicFish-Rust"]
+[Black "Stockfish 2200"]
+[Result "0-1"]
+
+1. a3 d5 2. Nh3 e5 3. Rg1 Nf6 4. b3 Be7 5. Bb2 d4 6. Ra2 O-O 7. Qc1 c5 8. Qd1 a5 9. Qc1 Re8 10. Qd1 Bd6 11. Nc3 dxc3 12. dxc3 c4 13. bxc4 Ra6 14. Qc1 e4 15. Qb1 e3 16. fxe3 h6 17. Qc1 Bc5 18. Qa1 Bxh3 19. Rh1 Bc8 20. Bc1 Ng4 21. Bd2 Re5 22. Qc1 Qc7 23. Qb2 Bd7 24. Ra1 Rb6 25. Qa2 Re7 26. Qb3 Qd6 27. Qxb6 Bc6 28. Qb3 Re6 29. Rc1 Qc7 30. Rb1 g6 31. Ra1 Qe7 32. Rb1 a4 33. Qxa4 Kg7 34. Rb5 Nd7 35. Rg1 g5 36. Kd1 Rd6 37. Ke1 Qf6 38. Rh1 Qf2+ 39. Kd1 Rxd2+ 40. Kxd2 Qxe3+ 41. Kd1 Bxb5 42. cxb5 Nf2+ 43. Ke1 Qc1# 0-1
+
+[Event "LogicFish training match"]
+[Site "GitHub Actions"]
+[Date "????.??.??"]
+[Round "4"]
+[White "Stockfish 2200"]
+[Black "LogicFish-Rust"]
+[Result "1-0"]
+
+1. d4 f5 2. c4 a5 3. Bf4 a4 4. Nf3 a3 5. Nxa3 b6 6. e3 c6 7. Bd3 b5 8. O-O b4 9. Nc2 c5 10. e4 cxd4 11. Ncxd4 d6 12. exf5 b3 13. Be4 Rxa2 14. Bd5 Rxb2 15. Ra8 Bxf5 16. Nxf5 g6 17. Nxd6+ Kd7 18. Ne5+ Kc7 19. Ra7+ Kxd6 20. Nf7+ Kc5 21. Be3+ Kb4 22. Qe1+ Rd2 23. Qxd2# 1-0
+
+[Event "LogicFish training match"]
+[Site "GitHub Actions"]
+[Date "????.??.??"]
+[Round "5"]
+[White "LogicFish-Rust"]
+[Black "Stockfish 2200"]
+[Result "0-1"]
+
+1. a3 d5 2. Nh3 d4 3. b3 c5 4. Ra2 a6 5. a4 Nc6 6. Bb2 Nf6 7. Na3 e5 8. Qc1 e4 9. Bxd4 cxd4 10. Nc4 Bc5 11. Qb1 O-O 12. Qa1 Ng4 13. Qxd4 Qe7 14. Qc3 Nge5 15. Ra1 Bd4 16. Kd1 Bxc3 17. dxc3 Be6 18. Na3 Rad8+ 19. Ke1 Qf6 20. Rc1 Nf3+ 21. exf3 Qxc3+ 22. Ke2 Rfe8 23. fxe4 Bg4+ 24. f3 Qd2# 0-1
+
+[Event "LogicFish training match"]
+[Site "GitHub Actions"]
+[Date "????.??.??"]
+[Round "6"]
+[White "Stockfish 2200"]
+[Black "LogicFish-Rust"]
+[Result "1-0"]
+
+1. e3 b6 2. Nf3 a6 3. d4 d6 4. Bd3 a5 5. h3 a4 6. e4 b5 7. a3 c6 8. Nc3 Bxh3 9. Rxh3 e6 10. Kf1 d5 11. g4 dxe4 12. Bg5 exd3 13. Bxd8 Kxd8 14. Ne4 f5 15. gxf5 g5 16. fxg6 dxc2 17. Qc1 b4 18. Qxc2 Ra7 19. Nfg5 b3 20. Qd2 c5 21. Nxe6+ Ke7 22. Qg5+ Kxe6 23. Re1 Kd7 24. g7 Bxg7 25. Qf5+ Kc6 26. Qxc5+ Kb7 27. Nd6+ Ka6 28. Qb5# 1-0
+
+[Event "LogicFish training match"]
+[Site "GitHub Actions"]
+[Date "????.??.??"]
+[Round "7"]
+[White "LogicFish-Rust"]
+[Black "Stockfish 2200"]
+[Result "0-1"]
+
+1. a3 Nc6 2. b3 d6 3. Ra2 d5 4. Bb2 f6 5. Qc1 e5 6. h4 Qe7 7. Bxe5 Nxe5 8. Nc3 c6 9. Qa1 Bd7 10. Qb2 Nh6 11. Kd1 Nhg4 12. Ke1 f5 13. Nf3 Nxf3+ 14. gxf3 Nh6 15. d3 d4 16. Kd1 O-O-O 17. Kc1 Be6 18. Nb1 Rg8 19. Nd2 g6 20. Kd1 Bg7 21. Kc1 Rge8 22. Kb1 Ng8 23. Ka1 h6 24. Bg2 Nf6 25. Kb1 Qc7 26. Ka1 a5 27. Kb1 Nh5 28. Ka1 Bg8 29. Rd1 Nf4 30. Rg1 Rxe2 31. Qb1 b5 32. Qc1 a4 33. bxa4 Bf6 34. Rb2 Be7 35. axb5 Qa5 36. Kb1 Bxa3 37. Nb3 Qc3 38. Bh1 Nxd3 39. Qd2 Qxb2# 0-1
+
+[Event "LogicFish training match"]
+[Site "GitHub Actions"]
+[Date "????.??.??"]
+[Round "8"]
+[White "Stockfish 2200"]
+[Black "LogicFish-Rust"]
+[Result "1-0"]
+
+1. d4 f5 2. Bf4 a5 3. a3 d5 4. e3 c6 5. c4 dxc4 6. Bxc4 b6 7. Qb3 c5 8. Bf7+ Kd7 9. Qd5# 1-0
+
+[Event "LogicFish training match"]
+[Site "GitHub Actions"]
+[Date "????.??.??"]
+[Round "9"]
+[White "LogicFish-Rust"]
+[Black "Stockfish 2200"]
+[Result "0-1"]
+
+1. a3 Nf6 2. b3 e5 3. Bb2 Nc6 4. Ra2 h5 5. Nc3 d5 6. d4 Nxd4 7. Ra1 Bf5 8. Rc1 Ne6 9. Rb1 h4 10. Ra1 d4 11. Rb1 h3 12. gxh3 dxc3 13. Qxd8+ Rxd8 14. Bxc3 Bxa3 15. Ra1 Be7 16. Bxe5 Bxc2 17. Rb1 Bb4+ 18. Bc3 Bxc3# 0-1
+
+[Event "LogicFish training match"]
+[Site "GitHub Actions"]
+[Date "????.??.??"]
+[Round "10"]
+[White "Stockfish 2200"]
+[Black "LogicFish-Rust"]
+[Result "1-0"]
+
+1. d4 f5 2. c4 a5 3. Bg5 f4 4. Nc3 a4 5. a3 d6 6. g3 f3 7. h3 fxe2 8. Qxe2 b6 9. Nf3 Bxh3 10. Bxh3 c6 11. Rh2 c5 12. Nd5 g6 13. Kf1 h6 14. Qe4 Kf7 15. Nf4 hxg5 16. Nxg5+ Kf6 17. Qxg6# 1-0
+
+[Event "LogicFish training match"]
+[Site "GitHub Actions"]
+[Date "????.??.??"]
+[Round "11"]
+[White "LogicFish-Rust"]
+[Black "Stockfish 2200"]
+[Result "0-1"]
+
+1. a3 d5 2. Nh3 c5 3. Ra2 h6 4. Rg1 Nf6 5. d4 cxd4 6. Qxd4 g6 7. Qa4+ Bd7 8. Qxd7+ Nbxd7 9. Kd2 Qc7 10. f4 a6 11. b3 Rc8 12. Rb2 e6 13. Ra2 Ne4+ 14. Kd1 e5 15. fxe5 Rg8 16. Bd2 Bc5 17. Bxh6 Nxe5 18. Rh1 Ng4 19. Ke1 Qb6 20. Bg5 Bf2+ 21. Kd1 Be3 22. Bxe3 Nxe3+ 23. Kc1 Qxb3 24. Nc3 Rxc3 25. Rg1 d4 26. Rh1 Rxc2+ 27. Rxc2 Qxc2# 0-1
+
+[Event "LogicFish training match"]
+[Site "GitHub Actions"]
+[Date "????.??.??"]
+[Round "12"]
+[White "Stockfish 2200"]
+[Black "LogicFish-Rust"]
+[Result "1-0"]
+
+1. e4 c6 2. Nf3 a5 3. h3 a4 4. d4 b6 5. Bd3 d5 6. e5 b5 7. Nc3 b4 8. Ne2 a3 9. bxa3 bxa3 10. Rb1 c5 11. Bb5+ Nd7 12. e6 fxe6 13. Nf4 cxd4 14. Qe2 e5 15. Ne6 d3 16. Qd2 dxc2 17. Qxc2 Qa5+ 18. Kd1 e4 19. Nfg5 h6 20. Bd2 Qa7 21. Nc7+ Qxc7 22. Qxc7 e5 23. Bxd7+ Bxd7 24. Rb8+ Rxb8 25. Qxb8+ Bc8 26. Qxc8+ Ke7 27. Qe6+ Kd8 28. Ba5# 1-0
+
+[Event "LogicFish training match"]
+[Site "GitHub Actions"]
+[Date "????.??.??"]
+[Round "13"]
+[White "LogicFish-Rust"]
+[Black "Stockfish 2200"]
+[Result "0-1"]
+
+1. a3 d5 2. Nh3 c5 3. Ra2 Nc6 4. Nc3 Nf6 5. b3 g6 6. Bb2 e5 7. Qc1 Bxh3 8. Qb1 Bc8 9. Kd1 a6 10. Qa1 d4 11. Nb1 Bf5 12. Kc1 Rc8 13. Kd1 b5 14. Kc1 g5 15. Kd1 h6 16. Kc1 Bh7 17. Nc3 Rg8 18. Nb1 Bg7 19. Kd1 g4 20. Kc1 Qb6 21. Kd1 Kd7 22. Kc1 Qb7 23. Nc3 Ne7 24. Kd1 Rgd8 25. Qb1 e4 26. Kc1 Rc6 27. Nd1 Rdc8 28. Qa1 Qb6 29. Rg1 Kd8 30. Qb1 g3 31. fxg3 Nfd5 32. Ra1 e3 33. Nxe3 a5 34. h4 Nc3 35. dxc3 dxe3 36. a4 b4 37. cxb4 Bc3 38. b5 Bd2+ 39. Kd1 Rf6 40. Bxf6 Qxf6 41. Ra2 Qf2 42. Qa1 Kd7 43. Qb1 Bc3 44. Qa1 Bd2 45. Qb1 Ke8 46. Qa1 Qxg3 47. Qh8+ Kd7 48. Qxc8+ Kxc8 49. Rh1 Qe1# 0-1
+
+[Event "LogicFish training match"]
+[Site "GitHub Actions"]
+[Date "????.??.??"]
+[Round "14"]
+[White "Stockfish 2200"]
+[Black "LogicFish-Rust"]
+[Result "1-0"]
+
+1. c4 f6 2. a3 e6 3. Nf3 f5 4. g3 f4 5. Nc3 c5 6. d4 g5 7. gxf4 gxf4 8. dxc5 h5 9. Rg1 Bxc5 10. Qc2 Bd6 11. Nb5 Be5 12. Nxe5 a5 13. Qg6+ Ke7 14. Qg7+ Ke8 15. Qf7# 1-0
+
+[Event "LogicFish training match"]
+[Site "GitHub Actions"]
+[Date "????.??.??"]
+[Round "15"]
+[White "LogicFish-Rust"]
+[Black "Stockfish 2200"]
+[Result "0-1"]
+
+1. a3 g6 2. b3 e5 3. Bb2 d6 4. Ra2 Qe7 5. Nc3 Bg7 6. Qb1 Nf6 7. Qc1 Nc6 8. Qb1 O-O 9. Qd1 Be6 10. d3 Rad8 11. Qc1 d5 12. Nb5 d4 13. c4 Rfe8 14. Bxd4 Nxd4 15. Nxa7 e4 16. dxe4 Nxe4 17. Qe3 Bf5 18. Kd1 Qf8 19. Kc1 Nc5 20. Qxd4 Bxd4 21. Kd1 Bc3+ 22. Kc1 Qh6+ 23. Rd2 Rxe2 24. Nxe2 Bb2+ 25. Kxb2 Qxd2+ 26. Ka1 Nxb3# 0-1
+
+[Event "LogicFish training match"]
+[Site "GitHub Actions"]
+[Date "????.??.??"]
+[Round "16"]
+[White "Stockfish 2200"]
+[Black "LogicFish-Rust"]
+[Result "1-0"]
+
+1. Nf3 a5 2. e4 a4 3. d4 c6 4. a3 b5 5. h3 d5 6. e5 f6 7. Bd3 fxe5 8. dxe5 d4 9. c4 bxc4 10. Be4 d3 11. Bf4 e6 12. O-O d2 13. Bxd2 Bxa3 14. Nxa3 Qxd2 15. Bg6+ hxg6 16. Nxd2 Ba6 17. Naxc4 c5 18. f4 Nc6 19. Ne4 Bxc4 20. Nd6+ Kd7 21. Nxc4+ Kc8 22. Rxa4 Rxa4 23. Qxa4 Nd4 24. Qa6+ Kc7 25. Qa7+ Kc6 26. Nd6 Rh6 27. Qa6+ Kc7 28. Qc8+ Kb6 29. Qb7+ Ka5 30. Qa8+ Kb4 31. Qb7+ Ka4 32. Qa7+ Kb3 33. Qa3+ Kc2 34. Qxc5+ Kxb2 35. Qxd4+ Kc2 36. Qc4+ Kb2 37. Qd4+ Kc2 38. Qc4+ Kb2 39. Rf2+ Ka1 40. Qc1# 1-0
+
+[Event "LogicFish training match"]
+[Site "GitHub Actions"]
+[Date "????.??.??"]
+[Round "17"]
+[White "LogicFish-Rust"]
+[Black "Stockfish 2200"]
+[Result "0-1"]
+
+1. a3 e5 2. d4 exd4 3. Qd2 Nc6 4. e3 Bc5 5. Kd1 d5 6. exd4 Bxd4 7. Ra2 Nf6 8. Nc3 Bb6 9. b4 a5 10. bxa5 Bxa5 11. Bb2 d4 12. Kc1 dxc3 13. Bxc3 Bxc3 14. Qxc3 Qd6 15. f3 O-O 16. Kb1 Qd1+ 17. Kb2 Qxf1 18. Qd2 h6 19. c3 Qb5+ 20. Ka1 Qf1+ 21. Kb2 Bf5 22. Ra1 Qa6 23. Ne2 Qb6+ 24. Kc1 Rxa3 25. Qxh6 Rxa1+ 26. Kd2 Rd8+ 27. Nd4 Qb2+ 28. Ke3 Nd5# 0-1
+
+[Event "LogicFish training match"]
+[Site "GitHub Actions"]
+[Date "????.??.??"]
+[Round "18"]
+[White "Stockfish 2200"]
+[Black "LogicFish-Rust"]
+[Result "1-0"]
+
+1. Nf3 a5 2. e4 a4 3. d4 c6 4. c4 d5 5. cxd5 cxd5 6. exd5 Qxd5 7. Nc3 Qa5 8. Ne5 a3 9. Qb3 Be6 10. Bb5+ Qxb5 11. Qxb5+ Nd7 12. f3 Bf5 13. Be3 Be6 14. Rg1 Bf5 15. g4 Bg6 16. Qxd7# 1-0
+
+[Event "LogicFish training match"]
+[Site "GitHub Actions"]
+[Date "????.??.??"]
+[Round "19"]
+[White "LogicFish-Rust"]
+[Black "Stockfish 2200"]
+[Result "0-1"]
+
+1. a3 d5 2. Nh3 d4 3. b3 Nf6 4. c4 Bf5 5. Nc3 h6 6. Ra2 dxc3 7. dxc3 e5 8. Qxd8+ Kxd8 9. Bd2 Be6 10. Ra1 Ke8 11. Rb1 g6 12. Bc1 a5 13. Ng1 e4 14. Kd1 a4 15. f4 axb3 16. Rxb3 Rg8 17. e3 Kd8 18. Rxb7 Nc6 19. Bd2 Kc8 20. g4 Be7 21. Rb5 Nxg4 22. Nh3 Bf5 23. Kc1 Rxa3 24. Kb1 Rd8 25. Be1 Ra7 26. Bg3 Rd1+ 27. Kb2 Raa1 28. Bg2 Rab1+ 29. Ka2 Ra1+ 30. Kb2 Rxh1 31. Bxh1 Rd1 32. Bxe4 Bxe4 33. Ka2 Bd3 34. Ng5 Nxe3 35. Nxf7 Bxc4+ 36. Kb2 Rd2+ 37. Ka1 Ra2+ 38. Kb1 Re2 39. Rb2 Rxb2+ 40. Kxb2 Bxf7 41. Ka1 Bb3 42. Kb1 Bc4 43. Ka1 h5 44. Kb1 Bf6 45. Kb2 Kb7 46. f5 Nxf5 47. Be1 g5 48. Bd2 Nh6 49. Bf4 Nf5 50. Bd2 Nce7 51. Ka3 Nd5 52. h3 Be7+ 53. Kb2 Ng3 54. Ka1 Ne4 55. Bc1 Ndxc3 56. Kb2 Bf6 57. Ka1 Be7 58. Kb2 Nb5 59. Be3 Bc5 60. Bxc5 Nxc5 61. Ka1 Ne4 62. Kb1 Nbc3+ 63. Ka1 Nd1 64. Kb1 Nef2 65. Ka1 Ne4 66. Kb1 h4 67. Ka1 Nc5 68. Kb1 Nd7 69. Kc1 Bf1 70. Kxd1 Bc4 71. Kc1 Bf1 72. Kb1 Kb6 73. Ka1 Kc5 74. Kb1 Bxh3 75. Ka1 Kc4 76. Kb1 Bg4 77. Ka1 Bh3 78. Kb1 Bg4 79. Ka1 c5 80. Kb1 Nb6 81. Ka1 h3 82. Kb1 Kc3 83. Ka1 h2 84. Kb1 Bf5+ 85. Ka1 Na4 86. Ka2 Nb6 87. Ka1 Nd7 88. Ka2 h1=R 89. Ka3 Nb6 90. Ka2 Rg1 91. Ka3 Rh1 92. Ka2 Rf1 93. Ka3 Rf4 94. Ka2 Bc2 95. Ka1 Rf8 96. Ka2 Bf5 97. Ka1 Bh7 98. Ka2 Bf5 99. Ka1 Bh7 100. Ka2 Bc2 101. Ka1 g4 102. Ka2 Rf1 103. Ka3 Ra1# 0-1
+
+[Event "LogicFish training match"]
+[Site "GitHub Actions"]
+[Date "????.??.??"]
+[Round "20"]
+[White "Stockfish 2200"]
+[Black "LogicFish-Rust"]
+[Result "1-0"]
+
+1. e4 c6 2. Nf3 a5 3. d4 b6 4. d5 cxd5 5. exd5 a4 6. Bb5 e6 7. Nd4 exd5 8. Nc3 a3 9. Nxd5 axb2 10. Bxb2 f5 11. Nxf5 h6 12. Qh5+ g6 13. Qxg6# 1-0
+

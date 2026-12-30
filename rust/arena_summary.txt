@@ -1,0 +1,6 @@
+LogicFish-Rust vs Stockfish Elo 2200
+Games: 20
+Wins: 0
+Draws: 0
+Losses: 20
+Score: 0.0/20
