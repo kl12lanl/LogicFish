@@ -11,6 +11,14 @@ on:
         description: "Milliseconds per puzzle"
         required: false
         default: "100"
+      game_count:
+        description: "Number of games against Stockfish Elo 2200"
+        required: false
+        default: "20"
+      game_movetime_ms:
+        description: "Milliseconds per move in Stockfish match"
+        required: false
+        default: "100"
   schedule:
     - cron: "0 4 * * *"
   issues:
@@ -36,7 +44,7 @@ jobs:
       - name: Install puzzle tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y zstd
+          sudo apt-get install -y zstd stockfish
           python3 -m pip install --quiet chess
 
       - name: Build Rust engine
@@ -109,13 +117,148 @@ jobs:
           echo "$output" > rust-train-result.txt
           printf '%s\n' "$output"
 
+      - name: Play against Stockfish Elo 2200
+        if: github.event_name != 'issues'
+        env:
+          GAME_COUNT: ${{ github.event.inputs.game_count || '20' }}
+          GAME_MOVETIME_MS: ${{ github.event.inputs.game_movetime_ms || '100' }}
+        run: |
+          python3 - <<'PY'
+          import chess
+          import chess.engine
+          import chess.pgn
+          import os
+          import pathlib
+          import subprocess
+
+          game_count = int(os.environ["GAME_COUNT"])
+          move_ms = int(os.environ["GAME_MOVETIME_MS"])
+          rust_path = str(pathlib.Path("rust/target/release/logicfish_rust").resolve())
+
+          rust = subprocess.Popen(
+              [rust_path],
+              stdin=subprocess.PIPE,
+              stdout=subprocess.PIPE,
+              text=True,
+              bufsize=1,
+          )
+
+          stockfish_path = "/usr/games/stockfish"
+          stockfish = chess.engine.SimpleEngine.popen_uci(stockfish_path)
+          stockfish.configure({
+              "UCI_LimitStrength": True,
+              "UCI_Elo": 2200,
+          })
+
+          def rust_command(command):
+              assert rust.stdin is not None
+              assert rust.stdout is not None
+              rust.stdin.write(command + "\n")
+              rust.stdin.flush()
+
+          def rust_move(board):
+              assert rust.stdin is not None
+              assert rust.stdout is not None
+              rust_command("position startpos moves " + " ".join(
+                  board.move_stack and [move.uci() for move in board.move_stack] or []
+              ))
+              rust_command(f"go movetime {move_ms}")
+              while True:
+                  line = rust.stdout.readline().strip()
+                  if line.startswith("bestmove"):
+                      uci = line.split()[1]
+                      return chess.Move.from_uci(uci) if uci != "0000" else None
+
+          rust_command("uci")
+          while True:
+              line = rust.stdout.readline().strip()
+              if line == "uciok":
+                  break
+
+          wins = draws = losses = 0
+          games = []
+          for game_number in range(1, game_count + 1):
+              board = chess.Board()
+              game = chess.pgn.Game()
+              game.headers["Event"] = "LogicFish training match"
+              game.headers["Site"] = "GitHub Actions"
+              game.headers["Round"] = str(game_number)
+              game.headers["White"] = "LogicFish-Rust" if game_number % 2 else "Stockfish 2200"
+              game.headers["Black"] = "Stockfish 2200" if game_number % 2 else "LogicFish-Rust"
+              node = game
+
+              while not board.is_game_over():
+                  logicfish_turn = (board.turn == chess.WHITE) == (game_number % 2 == 1)
+                  if logicfish_turn:
+                      move = rust_move(board)
+                      if move is None or move not in board.legal_moves:
+                          move = None
+                          break
+                  else:
+                      move = stockfish.play(
+                          board,
+                          chess.engine.Limit(milliseconds=move_ms),
+                      ).move
+
+                  if move is None:
+                      break
+                  node = node.add_variation(move)
+                  board.push(move)
+
+              if move is None:
+                  result = "1/2-1/2"
+                  draws += 1
+              else:
+                  result = board.result(claim_draw=True)
+                  if result == "1-0":
+                      logicfish_won = game.headers["White"] == "LogicFish-Rust"
+                  elif result == "0-1":
+                      logicfish_won = game.headers["Black"] == "LogicFish-Rust"
+                  else:
+                      logicfish_won = None
+
+                  if logicfish_won is True:
+                      wins += 1
+                  elif logicfish_won is False:
+                      losses += 1
+                  else:
+                      draws += 1
+
+              game.headers["Result"] = result
+              games.append(game)
+              print(
+                  f"Game {game_number}/{game_count}: {result} "
+                  f"(LogicFish +{wins} ={draws} -{losses})"
+              )
+
+          rust_command("quit")
+          rust.stdin.close()
+          rust.wait(timeout=5)
+          stockfish.quit()
+
+          with open("rust/arena_games.pgn", "w", encoding="utf-8") as pgn:
+              for game in games:
+                  print(game, file=pgn)
+                  print(file=pgn)
+
+          with open("rust/arena_summary.txt", "w", encoding="utf-8") as summary:
+              summary.write(
+                  f"LogicFish-Rust vs Stockfish Elo 2200\n"
+                  f"Games: {game_count}\n"
+                  f"Wins: {wins}\n"
+                  f"Draws: {draws}\n"
+                  f"Losses: {losses}\n"
+                  f"Score: {wins + draws * 0.5}/{game_count}\n"
+              )
+          PY
+
       - name: Commit learned puzzle memory
         if: github.event_name != 'issues'
         run: |
           rm -f lichess_db_puzzle.csv.zst rust/lichess.epd
           git config user.name "LogicFish Trainer"
           git config user.email "trainer@github.com"
-          git add rust/learned_moves.txt
+          git add rust/learned_moves.txt rust/arena_games.pgn rust/arena_summary.txt
           git diff --cached --quiet || git commit -m "chore(rust): update learned Lichess puzzle memory"
           git push
 
