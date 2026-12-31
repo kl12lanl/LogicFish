@@ -5,6 +5,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 
 const INF: i32 = 30_000;
+const MATE: i32 = 29_000;
+const MAX_PLY: usize = 128;
+const MAX_TT_ENTRIES: usize = 250_000;
 
 #[derive(Clone, Copy)]
 enum TTFlag {
@@ -26,6 +29,8 @@ pub struct Searcher {
     learned: HashMap<u64, Move>,
     stop: Arc<AtomicBool>,
     deadline: Option<Instant>,
+    killers: [[Option<Move>; 2]; MAX_PLY],
+    history: [[[i32; 64]; 64]; 2],
     pub nodes: u64,
 }
 
@@ -36,12 +41,22 @@ impl Searcher {
             learned: HashMap::new(),
             stop,
             deadline: None,
+            killers: [[None; 2]; MAX_PLY],
+            history: [[[0; 64]; 64]; 2],
             nodes: 0,
         }
     }
 
     pub fn set_deadline(&mut self, deadline: Option<Instant>) {
         self.deadline = deadline;
+    }
+
+    pub fn new_game(&mut self) {
+        self.tt.clear();
+        self.killers = [[None; 2]; MAX_PLY];
+        self.history = [[[0; 64]; 64]; 2];
+        self.nodes = 0;
+        self.deadline = None;
     }
 
     pub fn load_learned(&mut self, path: &str) {
@@ -88,7 +103,27 @@ impl Searcher {
                 .is_some_and(|deadline| Instant::now() >= deadline)
     }
 
-    fn move_score(&self, pos: &Position, mv: Move, tt_move: Option<Move>) -> i32 {
+    fn score_to_tt(score: i32, ply: i32) -> i32 {
+        if score > MATE - MAX_PLY as i32 {
+            score + ply
+        } else if score < -MATE + MAX_PLY as i32 {
+            score - ply
+        } else {
+            score
+        }
+    }
+
+    fn score_from_tt(score: i32, ply: i32) -> i32 {
+        if score > MATE - MAX_PLY as i32 {
+            score - ply
+        } else if score < -MATE + MAX_PLY as i32 {
+            score + ply
+        } else {
+            score
+        }
+    }
+
+    fn move_score(&self, pos: &Position, mv: Move, tt_move: Option<Move>, ply: usize) -> i32 {
         if Some(mv) == tt_move {
             return 1_000_000;
         }
@@ -105,11 +140,16 @@ impl Searcher {
                 .piece_on(mv.from)
                 .map(|piece| piece.kind)
                 .unwrap_or(PAWN);
-            let victim_value = [100, 320, 330, 500, 900, 20_000];
-            return 100_000 + victim_value[victim as usize] as i32
-                - victim_value[attacker as usize].min(900) as i32;
+            let values = [100, 320, 330, 500, 900, 20_000];
+            return 100_000 + values[victim as usize] - values[attacker as usize].min(900);
         }
-        0
+        if ply < MAX_PLY && self.killers[ply][0] == Some(mv) {
+            return 80_000;
+        }
+        if ply < MAX_PLY && self.killers[ply][1] == Some(mv) {
+            return 70_000;
+        }
+        self.history[pos.side as usize][mv.from][mv.to]
     }
 
     fn ordered_moves(
@@ -117,36 +157,71 @@ impl Searcher {
         pos: &Position,
         mut moves: Vec<Move>,
         tt_move: Option<Move>,
+        ply: usize,
     ) -> Vec<Move> {
-        moves.sort_by_key(|mv| -self.move_score(pos, *mv, tt_move));
+        moves.sort_by_key(|mv| -self.move_score(pos, *mv, tt_move, ply));
         moves
     }
 
-    fn quiescence(&mut self, pos: &Position, mut alpha: i32, beta: i32) -> i32 {
+    fn is_repetition(pos: &Position, path: &[u64]) -> bool {
+        let key = pos.key();
+        path.iter()
+            .rev()
+            .skip(1)
+            .take(pos.halfmove as usize)
+            .filter(|&&previous| previous == key)
+            .count()
+            >= 2
+    }
+
+    fn quiescence(
+        &mut self,
+        pos: &Position,
+        mut alpha: i32,
+        beta: i32,
+        ply: usize,
+        path: &mut Vec<u64>,
+    ) -> i32 {
         self.nodes += 1;
         if self.out_of_time() {
             return 0;
         }
-
-        let stand_pat = pos.evaluate();
-        if stand_pat >= beta {
-            return beta;
+        if pos.halfmove >= 100 || Self::is_repetition(pos, path) {
+            return 0;
         }
-        if stand_pat > alpha {
-            alpha = stand_pat;
+        if ply >= MAX_PLY - 1 {
+            return pos.evaluate();
         }
 
-        let mut captures = pos
-            .generate_moves()
-            .into_iter()
-            .filter(|mv| mv.is_capture(pos) || mv.promotion.is_some())
-            .collect::<Vec<_>>();
-        captures = self.ordered_moves(pos, captures, None);
+        let in_check = pos.in_check(pos.side);
+        if !in_check {
+            let stand_pat = pos.evaluate();
+            if stand_pat >= beta {
+                return beta;
+            }
+            if stand_pat > alpha {
+                alpha = stand_pat;
+            }
+        }
 
-        for mv in captures {
+        let mut moves = pos.generate_moves();
+        if moves.is_empty() {
+            return if in_check { -MATE + ply as i32 } else { alpha };
+        }
+        if !in_check {
+            moves.retain(|mv| mv.is_capture(pos) || mv.promotion.is_some());
+        }
+        moves = self.ordered_moves(pos, moves, None, ply);
+
+        for mv in moves {
             let mut next = pos.clone();
             next.make_move(mv);
-            let score = -self.quiescence(&next, -beta, -alpha);
+            path.push(next.key());
+            let score = -self.quiescence(&next, -beta, -alpha, ply + 1, path);
+            path.pop();
+            if self.out_of_time() {
+                return 0;
+            }
             if score >= beta {
                 return beta;
             }
@@ -157,23 +232,43 @@ impl Searcher {
         alpha
     }
 
-    fn negamax(&mut self, pos: &Position, depth: i32, mut alpha: i32, beta: i32) -> i32 {
+    fn negamax(
+        &mut self,
+        pos: &Position,
+        mut depth: i32,
+        mut alpha: i32,
+        beta: i32,
+        ply: usize,
+        path: &mut Vec<u64>,
+    ) -> i32 {
         self.nodes += 1;
         if self.out_of_time() {
             return 0;
         }
+        if ply >= MAX_PLY - 1 {
+            return pos.evaluate();
+        }
+        if pos.halfmove >= 100 || Self::is_repetition(pos, path) {
+            return 0;
+        }
+
+        let in_check = pos.in_check(pos.side);
+        if in_check {
+            depth += 1;
+        }
         if depth <= 0 {
-            return self.quiescence(pos, alpha, beta);
+            return self.quiescence(pos, alpha, beta, ply, path);
         }
 
         let key = pos.key();
         let original_alpha = alpha;
         if let Some(entry) = self.tt.get(&key) {
             if entry.depth >= depth {
+                let score = Self::score_from_tt(entry.score, ply as i32);
                 match entry.flag {
-                    TTFlag::Exact => return entry.score,
-                    TTFlag::Alpha if entry.score <= alpha => return entry.score,
-                    TTFlag::Beta if entry.score >= beta => return entry.score,
+                    TTFlag::Exact => return score,
+                    TTFlag::Alpha if score <= alpha => return score,
+                    TTFlag::Beta if score >= beta => return score,
                     _ => {}
                 }
             }
@@ -181,29 +276,138 @@ impl Searcher {
 
         let mut moves = pos.generate_moves();
         if moves.is_empty() {
-            return if pos.in_check(pos.side) { -INF + 1 } else { 0 };
+            return if in_check { -MATE + ply as i32 } else { 0 };
         }
 
         let tt_move = self.tt.get(&key).and_then(|entry| entry.best);
-        moves = self.ordered_moves(pos, moves, tt_move);
+        moves = self.ordered_moves(pos, moves, tt_move, ply);
 
         let mut best_score = -INF;
         let mut best_move = None;
         for (index, mv) in moves.into_iter().enumerate() {
+            let quiet = !mv.is_capture(pos) && mv.promotion.is_none();
             let mut next = pos.clone();
             next.make_move(mv);
+            path.push(next.key());
 
             let score = if index == 0 {
-                -self.negamax(&next, depth - 1, -beta, -alpha)
+                -self.negamax(&next, depth - 1, -beta, -alpha, ply + 1, path)
             } else {
-                let zero_window = -self.negamax(&next, depth - 1, -alpha - 1, -alpha);
+                let gives_check = quiet && next.in_check(next.side);
+                let reduction = if quiet && !gives_check && !in_check && depth >= 3 && index >= 3 {
+                    if index >= 8 { 2 } else { 1 }
+                } else {
+                    0
+                };
+                let mut score = -self.negamax(
+                    &next,
+                    depth - 1 - reduction,
+                    -alpha - 1,
+                    -alpha,
+                    ply + 1,
+                    path,
+                );
+                if reduction > 0 && score > alpha {
+                    score = -self.negamax(&next, depth - 1, -alpha - 1, -alpha, ply + 1, path);
+                }
+                if score > alpha && score < beta {
+                    score = -self.negamax(&next, depth - 1, -beta, -alpha, ply + 1, path);
+                }
+                score
+            };
+            path.pop();
+
+            if self.out_of_time() {
+                return 0;
+            }
+            if score > best_score {
+                best_score = score;
+                best_move = Some(mv);
+            }
+            if score > alpha {
+                alpha = score;
+            }
+            if alpha >= beta {
+                if quiet && ply < MAX_PLY {
+                    if self.killers[ply][0] != Some(mv) {
+                        self.killers[ply][1] = self.killers[ply][0];
+                        self.killers[ply][0] = Some(mv);
+                    }
+                    let history = &mut self.history[pos.side as usize][mv.from][mv.to];
+                    *history = (*history + depth * depth).min(16_384);
+                }
+                break;
+            }
+        }
+
+        let flag = if best_score <= original_alpha {
+            TTFlag::Alpha
+        } else if best_score >= beta {
+            TTFlag::Beta
+        } else {
+            TTFlag::Exact
+        };
+        if !self.tt.contains_key(&key) && self.tt.len() >= MAX_TT_ENTRIES {
+            if let Some(old_key) = self.tt.keys().next().copied() {
+                self.tt.remove(&old_key);
+            }
+        }
+        self.tt.insert(
+            key,
+            TTEntry {
+                depth,
+                score: Self::score_to_tt(best_score, ply as i32),
+                flag,
+                best: best_move,
+            },
+        );
+        best_score
+    }
+
+    pub fn root(&mut self, pos: &Position, depth: i32) -> Option<(Move, i32)> {
+        self.root_window(pos, depth, -INF, INF)
+    }
+
+    pub fn root_window(
+        &mut self,
+        pos: &Position,
+        depth: i32,
+        mut alpha: i32,
+        beta: i32,
+    ) -> Option<(Move, i32)> {
+        if pos.halfmove >= 100 {
+            return None;
+        }
+        let key = pos.key();
+        let mut moves = pos.generate_moves();
+        let tt_move = self
+            .tt
+            .get(&key)
+            .and_then(|entry| entry.best)
+            .or_else(|| self.learned.get(&key).copied());
+        moves = self.ordered_moves(pos, moves, tt_move, 0);
+
+        let mut best_move = None;
+        let mut best_score = -INF;
+        let mut path = vec![key];
+        for (index, mv) in moves.into_iter().enumerate() {
+            let mut next = pos.clone();
+            next.make_move(mv);
+            path.push(next.key());
+            let score = if index == 0 {
+                -self.negamax(&next, depth - 1, -beta, -alpha, 1, &mut path)
+            } else {
+                let zero_window = -self.negamax(&next, depth - 1, -alpha - 1, -alpha, 1, &mut path);
                 if zero_window > alpha && zero_window < beta {
-                    -self.negamax(&next, depth - 1, -beta, -alpha)
+                    -self.negamax(&next, depth - 1, -beta, -alpha, 1, &mut path)
                 } else {
                     zero_window
                 }
             };
-
+            path.pop();
+            if self.out_of_time() {
+                return None;
+            }
             if score > best_score {
                 best_score = score;
                 best_move = Some(mv);
@@ -216,52 +420,66 @@ impl Searcher {
             }
         }
 
-        let flag = if best_score <= original_alpha {
-            TTFlag::Alpha
-        } else if best_score >= beta {
-            TTFlag::Beta
-        } else {
-            TTFlag::Exact
-        };
-        self.tt.insert(
-            key,
-            TTEntry {
-                depth,
-                score: best_score,
-                flag,
-                best: best_move,
-            },
-        );
-        best_score
+        best_move.map(|mv| (mv, best_score))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn repetition_requires_three_occurrences() {
+        let mut pos = Position::start();
+        pos.halfmove = 10;
+        let key = pos.key();
+        assert!(!Searcher::is_repetition(&pos, &[key, 1]));
+        assert!(Searcher::is_repetition(&pos, &[key, 1, key, 2]));
     }
 
-    pub fn root(&mut self, pos: &Position, depth: i32) -> Option<(Move, i32)> {
-        let mut moves = pos.generate_moves();
-        let tt_move = self
-            .tt
-            .get(&pos.key())
-            .and_then(|entry| entry.best)
-            .or_else(|| self.learned.get(&pos.key()).copied());
-        moves = self.ordered_moves(pos, moves, tt_move);
+    #[test]
+    fn mate_scores_are_normalized_for_transposition_table() {
+        let score = MATE - 7;
+        let stored = Searcher::score_to_tt(score, 4);
+        assert_eq!(stored, MATE - 3);
+        assert_eq!(Searcher::score_from_tt(stored, 2), MATE - 5);
+    }
 
-        let mut best_move = None;
-        let mut best_score = -INF;
-        let mut alpha = -INF;
-        for mv in moves {
-            let mut next = pos.clone();
-            next.make_move(mv);
-            let score = -self.negamax(&next, depth - 1, -INF, -alpha);
-            if score > best_score {
-                best_score = score;
-                best_move = Some(mv);
-            }
-            if score > alpha {
-                alpha = score;
-            }
-            if self.out_of_time() {
-                break;
-            }
-        }
-        best_move.map(|mv| (mv, best_score))
+    #[test]
+    fn narrow_root_window_matches_full_window_after_research() {
+        let pos = Position::start();
+        let stop = Arc::new(AtomicBool::new(false));
+        let mut searcher = Searcher::new(stop);
+        let full = searcher.root(&pos, 3).unwrap();
+        let narrow = searcher.root_window(&pos, 3, 10_000, 10_010).unwrap();
+        let recovered = searcher.root(&pos, 3).unwrap();
+
+        assert!(narrow.1 <= 10_000);
+        assert_eq!(recovered.1, full.1);
+    }
+
+    #[test]
+    fn search_finds_forced_mate_in_one() {
+        let pos = Position::from_fen("7k/6pp/5KQ1/8/8/8/8/8 w - - 0 1");
+        let stop = Arc::new(AtomicBool::new(false));
+        let mut searcher = Searcher::new(stop);
+
+        let (best_move, score) = searcher.root(&pos, 2).unwrap();
+        assert_eq!(best_move.to_string(), "g6g7");
+        assert!(score > MATE - 3);
+    }
+
+    #[test]
+    fn new_game_clears_search_cache_and_stats() {
+        let pos = Position::start();
+        let stop = Arc::new(AtomicBool::new(false));
+        let mut searcher = Searcher::new(stop);
+        searcher.root(&pos, 3).unwrap();
+        assert!(!searcher.tt.is_empty());
+
+        searcher.new_game();
+
+        assert!(searcher.tt.is_empty());
+        assert_eq!(searcher.nodes, 0);
     }
 }

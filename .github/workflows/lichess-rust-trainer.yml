@@ -18,7 +18,7 @@ on:
       game_movetime_ms:
         description: "Milliseconds per move in Stockfish match"
         required: false
-        default: "100"
+        default: "1000"
   schedule:
     - cron: "0 4 * * *"
   issues:
@@ -142,7 +142,7 @@ jobs:
         if: github.event_name != 'issues'
         env:
           GAME_COUNT: ${{ github.event.inputs.game_count || '20' }}
-          GAME_MOVETIME_MS: ${{ github.event.inputs.game_movetime_ms || '100' }}
+          GAME_MOVETIME_MS: ${{ github.event.inputs.game_movetime_ms || '1000' }}
         run: |
           python3 - <<'PY'
           import chess

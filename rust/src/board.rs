@@ -219,6 +219,12 @@ impl Position {
         self.pseudo_moves()
             .into_iter()
             .filter(|&mv| {
+                if matches!(
+                    self.piece_on(mv.to),
+                    Some(Piece { color, kind: KING }) if color != self.side
+                ) {
+                    return false;
+                }
                 let mut next = self.clone();
                 next.make_move(mv);
                 !next.in_check(self.side)
@@ -349,6 +355,11 @@ impl Position {
     fn castling_moves(&self, from: usize, moves: &mut Vec<Move>) {
         if self.side == WHITE && from == 4 {
             if self.castling & WK != 0
+                && self.piece_on(7)
+                    == Some(Piece {
+                        color: WHITE,
+                        kind: ROOK,
+                    })
                 && self.piece_on(5).is_none()
                 && self.piece_on(6).is_none()
                 && !self.square_attacked(4, BLACK)
@@ -363,6 +374,11 @@ impl Position {
                 });
             }
             if self.castling & WQ != 0
+                && self.piece_on(0)
+                    == Some(Piece {
+                        color: WHITE,
+                        kind: ROOK,
+                    })
                 && self.piece_on(1).is_none()
                 && self.piece_on(2).is_none()
                 && self.piece_on(3).is_none()
@@ -380,6 +396,11 @@ impl Position {
         }
         if self.side == BLACK && from == 60 {
             if self.castling & BK != 0
+                && self.piece_on(63)
+                    == Some(Piece {
+                        color: BLACK,
+                        kind: ROOK,
+                    })
                 && self.piece_on(61).is_none()
                 && self.piece_on(62).is_none()
                 && !self.square_attacked(60, WHITE)
@@ -394,6 +415,11 @@ impl Position {
                 });
             }
             if self.castling & BQ != 0
+                && self.piece_on(56)
+                    == Some(Piece {
+                        color: BLACK,
+                        kind: ROOK,
+                    })
                 && self.piece_on(57).is_none()
                 && self.piece_on(58).is_none()
                 && self.piece_on(59).is_none()
@@ -601,21 +627,89 @@ impl Position {
 
     pub fn evaluate(&self) -> i32 {
         let values = [100, 320, 330, 500, 900, 20_000];
-        let mut score = 0;
+        let mut score = 0i32;
+        let mut bishops = [0; 2];
+        let has_queen = self.board.iter().flatten().any(|piece| piece.kind == QUEEN);
+        let mut pawns_by_file = [[0u8; 8]; 2];
+        for (sq, piece) in self.board.iter().enumerate() {
+            if let Some(piece) = piece {
+                if piece.kind == PAWN {
+                    pawns_by_file[piece.color as usize][sq % 8] += 1;
+                }
+            }
+        }
         for sq in 0..64 {
             if let Some(piece) = self.piece_on(sq) {
+                let file = sq % 8;
                 let rank = sq / 8;
-                let pst = if piece.kind == PAWN {
-                    if piece.color == WHITE {
-                        rank as i32 * 4
-                    } else {
-                        (7 - rank) as i32 * 4
+                let relative_rank = if piece.color == WHITE { rank } else { 7 - rank };
+                let center_distance = (2 * file as i32 - 7).abs() + (2 * rank as i32 - 7).abs();
+                let center = 7 - center_distance / 2;
+                let pst = match piece.kind {
+                    PAWN => relative_rank as i32 * 5 + i32::from((2..=5).contains(&file)) * 4,
+                    KNIGHT => center * 8,
+                    BISHOP => {
+                        bishops[piece.color as usize] += 1;
+                        center * 4
                     }
-                } else {
-                    0
+                    QUEEN => center * 2,
+                    ROOK => {
+                        i32::from(relative_rank == 6) * 10
+                            + i32::from(pawns_by_file[WHITE as usize][file] == 0) * 4
+                            + i32::from(pawns_by_file[BLACK as usize][file] == 0) * 4
+                    }
+                    KING if has_queen => -center * 5,
+                    KING => center * 5,
+                    _ => 0,
                 };
                 let value = values[piece.kind as usize] + pst;
                 score += if piece.color == WHITE { value } else { -value };
+            }
+        }
+        for color in [WHITE, BLACK] {
+            let sign = if color == WHITE { 1 } else { -1 };
+            for file in 0..8 {
+                let count = pawns_by_file[color as usize][file];
+                score -= sign * i32::from(count.saturating_sub(1)) * 12;
+            }
+            for (sq, piece) in self.board.iter().enumerate() {
+                let Some(piece) = piece else { continue };
+                if piece.color != color || piece.kind != PAWN {
+                    continue;
+                }
+                let file = sq % 8;
+                let rank = sq / 8;
+                let relative_rank = if color == WHITE { rank } else { 7 - rank };
+                let isolated = (file == 0 || pawns_by_file[color as usize][file - 1] == 0)
+                    && (file == 7 || pawns_by_file[color as usize][file + 1] == 0);
+                if isolated {
+                    score -= sign * 10;
+                }
+                let passed = (0..64).all(|other_sq| {
+                    let Some(other) = self.piece_on(other_sq) else {
+                        return true;
+                    };
+                    if other.color == color || other.kind != PAWN {
+                        return true;
+                    }
+                    let other_file = other_sq % 8;
+                    let other_rank = other_sq / 8;
+                    let ahead = if color == WHITE {
+                        other_rank > rank
+                    } else {
+                        other_rank < rank
+                    };
+                    !ahead || other_file.abs_diff(file) > 1
+                });
+                if passed {
+                    let bonuses = [0, 0, 8, 16, 28, 45, 70, 0];
+                    score += sign * bonuses[relative_rank as usize];
+                }
+            }
+        }
+        for color in [WHITE, BLACK] {
+            if bishops[color as usize] >= 2 {
+                score += if color == WHITE { 28 } else { -28 };
             }
         }
         if self.side == BLACK { -score } else { score }
@@ -630,7 +724,10 @@ impl Position {
                 key = key.rotate_left(7);
             }
         }
-        key ^ (self.side as u64) ^ ((self.castling as u64) << 8) ^ self.ep.unwrap_or(64) as u64
+        key ^ (self.side as u64)
+            ^ ((self.castling as u64) << 8)
+            ^ (self.ep.unwrap_or(64) as u64)
+            ^ ((self.halfmove as u64) << 16)
     }
 }
 

@@ -5,7 +5,9 @@ use board::{Position, perft};
 use search::Searcher;
 use std::io::{self, BufRead};
 use std::sync::Arc;
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 fn main() {
@@ -21,6 +23,11 @@ fn main() {
     let stdin = io::stdin();
     let mut pos = Position::start();
     let stop = Arc::new(AtomicBool::new(false));
+    let mut initial_searcher = Searcher::new(stop.clone());
+    initial_searcher.load_learned("rust/learned_moves.txt");
+    initial_searcher.load_learned("learned_moves.txt");
+    let searcher = Arc::new(Mutex::new(initial_searcher));
+    let mut search_thread: Option<JoinHandle<()>> = None;
 
     for line in stdin.lock().lines().map_while(Result::ok) {
         let line = line.trim();
@@ -30,7 +37,6 @@ fn main() {
             "uci" => {
                 println!("id name LogicFish-Rust");
                 println!("id author LogicFish");
-                println!("option name Hash type spin default 64 min 1 max 4096");
                 println!("uciok");
             }
 
@@ -39,10 +45,17 @@ fn main() {
                 let _ = parts.collect::<Vec<_>>();
             }
             "ucinewgame" => {
+                stop_search(&stop, &mut search_thread);
+                match searcher.lock() {
+                    Ok(mut searcher) => searcher.new_game(),
+                    Err(_) => eprintln!("Cannot reset a poisoned search state"),
+                }
                 pos = Position::start();
                 stop.store(false, Ordering::Relaxed);
             }
             "position" => {
+                stop_search(&stop, &mut search_thread);
+                stop.store(false, Ordering::Relaxed);
                 if parts.next() == Some("startpos") {
                     pos = Position::start();
                 } else if line.starts_with("position fen ") {
@@ -63,8 +76,10 @@ fn main() {
                 }
             }
             "go" => {
+                stop_search(&stop, &mut search_thread);
                 stop.store(false, Ordering::Relaxed);
                 let mut depth = 6;
+                let mut infinite = false;
                 let mut movetime = None;
                 let mut wtime = None;
                 let mut btime = None;
@@ -79,6 +94,7 @@ fn main() {
                             depth = args
                                 .get(i + 1)
                                 .and_then(|value| value.parse().ok())
+                                .map(|value: i32| value.clamp(1, 64))
                                 .unwrap_or(depth);
                             i += 2;
                         }
@@ -116,9 +132,15 @@ fn main() {
                             movestogo = args.get(i + 1).and_then(|value| value.parse::<u64>().ok());
                             i += 2;
                         }
-                        "infinite" => i += 1,
+                        "infinite" => {
+                            infinite = true;
+                            i += 1;
+                        }
                         _ => i += 1,
                     }
+                }
+                if infinite {
+                    depth = 64;
                 }
 
                 if movetime.is_none() {
@@ -136,23 +158,44 @@ fn main() {
                 }
 
                 let search_pos = pos.clone();
-                let search_stop = stop.clone();
-                std::thread::spawn(move || {
+                let searcher = searcher.clone();
+                let fallback_move = search_pos.generate_moves().first().copied();
+                search_thread = Some(std::thread::spawn(move || {
                     let deadline = movetime.map(|duration| Instant::now() + duration);
-                    let mut searcher = Searcher::new(search_stop);
+                    let Ok(mut searcher) = searcher.lock() else {
+                        eprintln!("Cannot acquire search state");
+                        println!(
+                            "bestmove {}",
+                            fallback_move.map_or("0000".to_string(), |mv| mv.to_string())
+                        );
+                        return;
+                    };
+                    searcher.nodes = 0;
                     searcher.set_deadline(deadline);
-                    searcher.load_learned("rust/learned_moves.txt");
-                    searcher.load_learned("learned_moves.txt");
                     let started = Instant::now();
-                    let mut best_move = None;
+                    let mut best_move = fallback_move;
+                    let mut previous_score = 0;
                     for current_depth in 1..=depth {
                         if let Some(deadline) = deadline {
                             if Instant::now() >= deadline {
                                 break;
                             }
                         }
-                        if let Some((mv, score)) = searcher.root(&search_pos, current_depth) {
+                        let result = if current_depth == 1 {
+                            searcher.root(&search_pos, current_depth)
+                        } else {
+                            let alpha = previous_score - 50;
+                            let beta = previous_score + 50;
+                            match searcher.root_window(&search_pos, current_depth, alpha, beta) {
+                                Some((_, score)) if score <= alpha || score >= beta => {
+                                    searcher.root(&search_pos, current_depth)
+                                }
+                                result => result,
+                            }
+                        };
+                        if let Some((mv, score)) = result {
                             best_move = Some(mv);
+                            previous_score = score;
                             let elapsed_ms = started.elapsed().as_millis().max(1) as u64;
                             println!(
                                 "info depth {} score cp {} nodes {} nps {} pv {}",
@@ -171,9 +214,9 @@ fn main() {
                         "bestmove {}",
                         best_move.map_or("0000".to_string(), |mv| mv.to_string())
                     );
-                });
+                }));
             }
-            "stop" => stop.store(true, Ordering::Relaxed),
+            "stop" => stop_search(&stop, &mut search_thread),
             "perft" => {
                 let depth = parts
                     .next()
@@ -188,9 +231,22 @@ fn main() {
                     started.elapsed()
                 );
             }
-            "quit" => break,
+            "quit" => {
+                stop_search(&stop, &mut search_thread);
+                break;
+            }
             _ => {}
         }
+    }
+    stop_search(&stop, &mut search_thread);
+}
+
+fn stop_search(stop: &AtomicBool, search_thread: &mut Option<JoinHandle<()>>) {
+    stop.store(true, Ordering::Relaxed);
+    if let Some(handle) = search_thread.take()
+        && handle.join().is_err()
+    {
+        eprintln!("Search worker panicked");
     }
 }
 
@@ -278,6 +334,22 @@ mod tests {
     }
 
     #[test]
+    fn kiwipete_perft_3() {
+        let pos = Position::from_fen(
+            "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+        );
+        assert_eq!(perft(&pos, 1), 48);
+        assert_eq!(perft(&pos, 2), 2039);
+        assert_eq!(perft(&pos, 3), 97_862);
+    }
+
+    #[test]
+    fn rook_and_pawn_endgame_perft_4() {
+        let pos = Position::from_fen("8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1");
+        assert_eq!(perft(&pos, 4), 43_238);
+    }
+
+    #[test]
     fn castling_is_generated() {
         let pos = Position::from_fen("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
         assert!(
@@ -290,6 +362,22 @@ mod tests {
                 .iter()
                 .any(|mv| mv.kind == MoveKind::CastleQueen)
         );
+    }
+
+    #[test]
+    fn castling_requires_the_rook() {
+        let pos = Position::from_fen("4k3/8/8/8/8/8/8/4K3 w KQ - 0 1");
+        assert!(
+            pos.generate_moves()
+                .iter()
+                .all(|mv| !matches!(mv.kind, MoveKind::CastleKing | MoveKind::CastleQueen))
+        );
+    }
+
+    #[test]
+    fn generated_moves_never_capture_the_enemy_king() {
+        let pos = Position::from_fen("4k3/8/8/8/8/8/4R3/4K3 w - - 0 1");
+        assert!(pos.generate_moves().iter().all(|mv| mv.to != 60));
     }
 
     #[test]
@@ -306,5 +394,40 @@ mod tests {
     fn uci_promotion_round_trip() {
         let mv = Move::from_uci("a7a8q").unwrap();
         assert_eq!(mv.to_string(), "a7a8q");
+    }
+
+    #[test]
+    fn evaluation_is_side_relative() {
+        let white = Position::from_fen("4k3/8/8/8/3N4/8/8/4K3 w - - 0 1");
+        let black_to_move = Position::from_fen("4k3/8/8/8/3N4/8/8/4K3 b - - 0 1");
+        assert_eq!(white.evaluate(), -black_to_move.evaluate());
+    }
+
+    #[test]
+    fn evaluation_rewards_passed_pawns_and_connected_pawns() {
+        let advanced = Position::from_fen("4k3/P7/8/8/8/8/8/4K3 w - - 0 1");
+        let starting = Position::from_fen("4k3/8/8/8/8/8/P7/4K3 w - - 0 1");
+        assert!(advanced.evaluate() > starting.evaluate());
+
+        let doubled = Position::from_fen("4k3/8/8/8/8/P7/P7/4K3 w - - 0 1");
+        let connected = Position::from_fen("4k3/8/8/8/8/8/PP6/4K3 w - - 0 1");
+        assert!(connected.evaluate() > doubled.evaluate());
+    }
+
+    #[test]
+    fn evaluation_remains_symmetric_for_pawn_structure() {
+        let white = Position::from_fen("4k3/8/3p4/2P5/8/8/PP6/4K3 w - - 0 1");
+        let black_to_move = Position::from_fen("4k3/8/3p4/2P5/8/8/PP6/4K3 b - - 0 1");
+        assert_eq!(white.evaluate(), -black_to_move.evaluate());
+    }
+
+    #[test]
+    fn position_key_includes_the_fifty_move_clock() {
+        let mut fresh = Position::start();
+        let mut near_draw = Position::start();
+        near_draw.halfmove = 99;
+        assert_ne!(fresh.key(), near_draw.key());
+        fresh.halfmove = 99;
+        assert_eq!(fresh.key(), near_draw.key());
     }
 }
