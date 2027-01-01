@@ -7,7 +7,9 @@ use std::time::Instant;
 const INF: i32 = 30_000;
 const MATE: i32 = 29_000;
 const MAX_PLY: usize = 128;
-const MAX_TT_ENTRIES: usize = 250_000;
+const TT_ENTRIES_PER_MB: usize =
+    1024 * 1024 / ((std::mem::size_of::<u64>() + std::mem::size_of::<TTEntry>()) * 2);
+const DEFAULT_TT_ENTRIES: usize = 64 * TT_ENTRIES_PER_MB;
 
 #[derive(Clone, Copy)]
 enum TTFlag {
@@ -22,6 +24,7 @@ struct TTEntry {
     score: i32,
     flag: TTFlag,
     best: Option<Move>,
+    generation: u8,
 }
 
 pub struct Searcher {
@@ -31,6 +34,8 @@ pub struct Searcher {
     deadline: Option<Instant>,
     killers: [[Option<Move>; 2]; MAX_PLY],
     history: [[[i32; 64]; 64]; 2],
+    max_tt_entries: usize,
+    generation: u8,
     pub nodes: u64,
 }
 
@@ -43,6 +48,8 @@ impl Searcher {
             deadline: None,
             killers: [[None; 2]; MAX_PLY],
             history: [[[0; 64]; 64]; 2],
+            max_tt_entries: DEFAULT_TT_ENTRIES,
+            generation: 0,
             nodes: 0,
         }
     }
@@ -57,6 +64,14 @@ impl Searcher {
         self.history = [[[0; 64]; 64]; 2];
         self.nodes = 0;
         self.deadline = None;
+        self.generation = self.generation.wrapping_add(1);
+    }
+
+    pub fn set_hash_size_mb(&mut self, megabytes: usize) {
+        let megabytes = megabytes.clamp(1, 4096);
+        self.max_tt_entries = megabytes.saturating_mul(TT_ENTRIES_PER_MB);
+        self.tt.clear();
+        self.tt.shrink_to_fit();
     }
 
     pub fn load_learned(&mut self, path: &str) {
@@ -164,7 +179,7 @@ impl Searcher {
     }
 
     fn is_repetition(pos: &Position, path: &[u64]) -> bool {
-        let key = pos.key();
+        let key = pos.repetition_key();
         path.iter()
             .rev()
             .skip(1)
@@ -186,7 +201,7 @@ impl Searcher {
         if self.out_of_time() {
             return 0;
         }
-        if pos.halfmove >= 100 || Self::is_repetition(pos, path) {
+        if pos.halfmove >= 100 || pos.is_insufficient_material() || Self::is_repetition(pos, path) {
             return 0;
         }
         if ply >= MAX_PLY - 1 {
@@ -216,7 +231,7 @@ impl Searcher {
         for mv in moves {
             let mut next = pos.clone();
             next.make_move(mv);
-            path.push(next.key());
+            path.push(next.repetition_key());
             let score = -self.quiescence(&next, -beta, -alpha, ply + 1, path);
             path.pop();
             if self.out_of_time() {
@@ -240,6 +255,7 @@ impl Searcher {
         beta: i32,
         ply: usize,
         path: &mut Vec<u64>,
+        allow_null: bool,
     ) -> i32 {
         self.nodes += 1;
         if self.out_of_time() {
@@ -248,7 +264,7 @@ impl Searcher {
         if ply >= MAX_PLY - 1 {
             return pos.evaluate();
         }
-        if pos.halfmove >= 100 || Self::is_repetition(pos, path) {
+        if pos.halfmove >= 100 || pos.is_insufficient_material() || Self::is_repetition(pos, path) {
             return 0;
         }
 
@@ -274,6 +290,37 @@ impl Searcher {
             }
         }
 
+        if allow_null
+            && !in_check
+            && depth >= 3
+            && beta.abs() < MATE - MAX_PLY as i32
+            && pos.has_null_move_material(pos.side)
+        {
+            let mut null_position = pos.clone();
+            null_position.make_null_move();
+            let reduction = 2 + depth / 4;
+            let null_score = -self.negamax(
+                &null_position,
+                depth - 1 - reduction,
+                -beta,
+                -beta + 1,
+                ply + 1,
+                path,
+                false,
+            );
+            if self.out_of_time() {
+                return 0;
+            }
+            if null_score >= beta {
+                if depth < 6
+                    || self.negamax(pos, depth - reduction, beta - 1, beta, ply, path, false)
+                        >= beta
+                {
+                    return beta;
+                }
+            }
+        }
+
         let mut moves = pos.generate_moves();
         if moves.is_empty() {
             return if in_check { -MATE + ply as i32 } else { 0 };
@@ -288,10 +335,10 @@ impl Searcher {
             let quiet = !mv.is_capture(pos) && mv.promotion.is_none();
             let mut next = pos.clone();
             next.make_move(mv);
-            path.push(next.key());
+            path.push(next.repetition_key());
 
             let score = if index == 0 {
-                -self.negamax(&next, depth - 1, -beta, -alpha, ply + 1, path)
+                -self.negamax(&next, depth - 1, -beta, -alpha, ply + 1, path, true)
             } else {
                 let gives_check = quiet && next.in_check(next.side);
                 let reduction = if quiet && !gives_check && !in_check && depth >= 3 && index >= 3 {
@@ -306,12 +353,14 @@ impl Searcher {
                     -alpha,
                     ply + 1,
                     path,
+                    true,
                 );
                 if reduction > 0 && score > alpha {
-                    score = -self.negamax(&next, depth - 1, -alpha - 1, -alpha, ply + 1, path);
+                    score =
+                        -self.negamax(&next, depth - 1, -alpha - 1, -alpha, ply + 1, path, true);
                 }
                 if score > alpha && score < beta {
-                    score = -self.negamax(&next, depth - 1, -beta, -alpha, ply + 1, path);
+                    score = -self.negamax(&next, depth - 1, -beta, -alpha, ply + 1, path, true);
                 }
                 score
             };
@@ -347,20 +396,27 @@ impl Searcher {
         } else {
             TTFlag::Exact
         };
-        if !self.tt.contains_key(&key) && self.tt.len() >= MAX_TT_ENTRIES {
-            if let Some(old_key) = self.tt.keys().next().copied() {
-                self.tt.remove(&old_key);
+        let should_store = self
+            .tt
+            .get(&key)
+            .is_none_or(|entry| entry.depth <= depth || entry.generation != self.generation);
+        if should_store {
+            if !self.tt.contains_key(&key) && self.tt.len() >= self.max_tt_entries {
+                if let Some(old_key) = self.tt.keys().next().copied() {
+                    self.tt.remove(&old_key);
+                }
             }
+            self.tt.insert(
+                key,
+                TTEntry {
+                    depth,
+                    score: Self::score_to_tt(best_score, ply as i32),
+                    flag,
+                    best: best_move,
+                    generation: self.generation,
+                },
+            );
         }
-        self.tt.insert(
-            key,
-            TTEntry {
-                depth,
-                score: Self::score_to_tt(best_score, ply as i32),
-                flag,
-                best: best_move,
-            },
-        );
         best_score
     }
 
@@ -375,7 +431,8 @@ impl Searcher {
         mut alpha: i32,
         beta: i32,
     ) -> Option<(Move, i32)> {
-        if pos.halfmove >= 100 {
+        self.generation = self.generation.wrapping_add(1);
+        if pos.halfmove >= 100 || pos.is_insufficient_material() {
             return None;
         }
         let key = pos.key();
@@ -389,17 +446,18 @@ impl Searcher {
 
         let mut best_move = None;
         let mut best_score = -INF;
-        let mut path = vec![key];
+        let mut path = vec![pos.repetition_key()];
         for (index, mv) in moves.into_iter().enumerate() {
             let mut next = pos.clone();
             next.make_move(mv);
-            path.push(next.key());
+            path.push(next.repetition_key());
             let score = if index == 0 {
-                -self.negamax(&next, depth - 1, -beta, -alpha, 1, &mut path)
+                -self.negamax(&next, depth - 1, -beta, -alpha, 1, &mut path, true)
             } else {
-                let zero_window = -self.negamax(&next, depth - 1, -alpha - 1, -alpha, 1, &mut path);
+                let zero_window =
+                    -self.negamax(&next, depth - 1, -alpha - 1, -alpha, 1, &mut path, true);
                 if zero_window > alpha && zero_window < beta {
-                    -self.negamax(&next, depth - 1, -beta, -alpha, 1, &mut path)
+                    -self.negamax(&next, depth - 1, -beta, -alpha, 1, &mut path, true)
                 } else {
                     zero_window
                 }
@@ -432,7 +490,7 @@ mod tests {
     fn repetition_requires_three_occurrences() {
         let mut pos = Position::start();
         pos.halfmove = 10;
-        let key = pos.key();
+        let key = pos.repetition_key();
         assert!(!Searcher::is_repetition(&pos, &[key, 1]));
         assert!(Searcher::is_repetition(&pos, &[key, 1, key, 2]));
     }
@@ -481,5 +539,19 @@ mod tests {
 
         assert!(searcher.tt.is_empty());
         assert_eq!(searcher.nodes, 0);
+    }
+
+    #[test]
+    fn resizing_hash_clears_stale_entries_and_updates_capacity() {
+        let pos = Position::start();
+        let stop = Arc::new(AtomicBool::new(false));
+        let mut searcher = Searcher::new(stop);
+        searcher.root(&pos, 2).unwrap();
+        assert!(!searcher.tt.is_empty());
+
+        searcher.set_hash_size_mb(1);
+
+        assert!(searcher.tt.is_empty());
+        assert_eq!(searcher.max_tt_entries, TT_ENTRIES_PER_MB);
     }
 }

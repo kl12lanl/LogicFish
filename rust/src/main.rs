@@ -37,12 +37,28 @@ fn main() {
             "uci" => {
                 println!("id name LogicFish-Rust");
                 println!("id author LogicFish");
+                println!("option name Hash type spin default 64 min 1 max 4096");
                 println!("uciok");
             }
 
             "isready" => println!("readyok"),
             "setoption" => {
-                let _ = parts.collect::<Vec<_>>();
+                stop_search(&stop, &mut search_thread);
+                let tokens: Vec<_> = parts.collect();
+                if tokens.first() == Some(&"name")
+                    && tokens.get(1) == Some(&"Hash")
+                    && tokens.get(2) == Some(&"value")
+                {
+                    match tokens.get(3).and_then(|value| value.parse::<usize>().ok()) {
+                        Some(megabytes) if (1..=4096).contains(&megabytes) => {
+                            match searcher.lock() {
+                                Ok(mut searcher) => searcher.set_hash_size_mb(megabytes),
+                                Err(_) => eprintln!("Cannot resize a poisoned transposition table"),
+                            }
+                        }
+                        _ => eprintln!("Hash size must be an integer from 1 to 4096 MB"),
+                    }
+                }
             }
             "ucinewgame" => {
                 stop_search(&stop, &mut search_thread);
@@ -429,5 +445,58 @@ mod tests {
         assert_ne!(fresh.key(), near_draw.key());
         fresh.halfmove = 99;
         assert_eq!(fresh.key(), near_draw.key());
+    }
+
+    #[test]
+    fn null_move_switches_turn_and_clears_en_passant() {
+        let mut pos = Position::from_fen("4k3/8/8/3pP3/8/8/8/4K3 w - d6 7 12");
+        pos.make_null_move();
+        assert_eq!(pos.side, board::BLACK);
+        assert_eq!(pos.ep, None);
+        assert_eq!(pos.halfmove, 8);
+        assert_eq!(pos.fullmove, 12);
+
+        pos.make_null_move();
+        assert_eq!(pos.side, board::WHITE);
+        assert_eq!(pos.fullmove, 13);
+    }
+
+    #[test]
+    fn null_move_is_disabled_in_minor_piece_endgames() {
+        let kings_only = Position::from_fen("4k3/8/8/8/8/8/8/4K3 w - - 0 1");
+        let lone_knight = Position::from_fen("4k3/8/8/8/8/8/2N5/4K3 w - - 0 1");
+        let two_minors = Position::from_fen("4k3/8/8/8/8/8/2N1B3/4K3 w - - 0 1");
+        let rook = Position::from_fen("4k3/8/8/8/8/8/2R5/4K3 w - - 0 1");
+        assert!(!kings_only.has_null_move_material(board::WHITE));
+        assert!(!lone_knight.has_null_move_material(board::WHITE));
+        assert!(two_minors.has_null_move_material(board::WHITE));
+        assert!(rook.has_null_move_material(board::WHITE));
+    }
+
+    #[test]
+    fn insufficient_material_detects_dead_positions_only() {
+        let bare_kings = Position::from_fen("4k3/8/8/8/8/8/8/4K3 w - - 0 1");
+        let bishop_vs_king = Position::from_fen("4k3/8/8/8/8/8/2B5/4K3 w - - 0 1");
+        let same_color_bishops = Position::from_fen("4k3/8/8/5b2/8/8/2B5/4K3 w - - 0 1");
+        let opposite_color_bishops = Position::from_fen("4k3/8/8/4b3/8/8/2B5/4K3 w - - 0 1");
+        let two_knights_vs_king = Position::from_fen("4k3/8/8/8/8/8/2N1N3/4K3 w - - 0 1");
+        let bishop_and_pawn = Position::from_fen("4k3/8/8/8/8/8/P1B5/4K3 w - - 0 1");
+
+        assert!(bare_kings.is_insufficient_material());
+        assert!(bishop_vs_king.is_insufficient_material());
+        assert!(same_color_bishops.is_insufficient_material());
+        assert!(!opposite_color_bishops.is_insufficient_material());
+        assert!(two_knights_vs_king.is_insufficient_material());
+        assert!(!bishop_and_pawn.is_insufficient_material());
+    }
+
+    #[test]
+    fn repetition_key_ignores_halfmove_clock_but_search_key_does_not() {
+        let mut first = Position::start();
+        let mut second = Position::start();
+        first.halfmove = 5;
+        second.halfmove = 45;
+        assert_eq!(first.repetition_key(), second.repetition_key());
+        assert_ne!(first.key(), second.key());
     }
 }

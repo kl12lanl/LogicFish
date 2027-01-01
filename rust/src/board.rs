@@ -520,6 +520,64 @@ impl Position {
         self.side ^= 1;
     }
 
+    pub fn make_null_move(&mut self) {
+        self.ep = None;
+        self.halfmove = self.halfmove.saturating_add(1);
+        if self.side == BLACK {
+            self.fullmove = self.fullmove.saturating_add(1);
+        }
+        self.side ^= 1;
+    }
+
+    pub fn has_null_move_material(&self, color: u8) -> bool {
+        let mut minors = 0;
+        let mut major = false;
+        for piece in self.board.iter().flatten() {
+            if piece.color != color {
+                continue;
+            }
+            match piece.kind {
+                KNIGHT | BISHOP => minors += 1,
+                ROOK | QUEEN => major = true,
+                _ => {}
+            }
+        }
+        major || minors >= 2
+    }
+
+    pub fn is_insufficient_material(&self) -> bool {
+        let mut minors_by_color = [0usize; 2];
+        let mut bishops_by_square_color = [0usize; 2];
+        let mut total_minors = 0usize;
+        let mut knights_by_side = [0usize; 2];
+        let mut bishops_only = true;
+
+        for (square, piece) in self.board.iter().enumerate() {
+            let Some(piece) = piece else { continue };
+            match piece.kind {
+                PAWN | ROOK | QUEEN => return false,
+                KNIGHT => {
+                    total_minors += 1;
+                    minors_by_color[piece.color as usize] += 1;
+                    knights_by_side[piece.color as usize] += 1;
+                    bishops_only = false;
+                }
+                BISHOP => {
+                    total_minors += 1;
+                    minors_by_color[piece.color as usize] += 1;
+                    bishops_by_square_color[(square / 8 + square % 8) % 2] += 1;
+                }
+                _ => {}
+            }
+        }
+
+        total_minors <= 1
+            || (bishops_only
+                && (bishops_by_square_color[0] == 0 || bishops_by_square_color[1] == 0))
+            || (knights_by_side[0] == 2 && minors_by_color[1] == 0)
+            || (knights_by_side[1] == 2 && minors_by_color[0] == 0)
+    }
+
     pub fn parse_move(&self, text: &str) -> Option<Move> {
         let requested = Move::from_uci(text)?;
         self.generate_moves().into_iter().find(|mv| {
@@ -716,6 +774,10 @@ impl Position {
     }
 
     pub fn key(&self) -> u64 {
+        self.repetition_key() ^ (self.halfmove as u64).wrapping_mul(0x9e3779b97f4a7c15)
+    }
+
+    pub fn repetition_key(&self) -> u64 {
         let mut key = 0xcbf29ce484222325u64;
         for (sq, piece) in self.board.iter().enumerate() {
             if let Some(piece) = piece {
@@ -724,10 +786,7 @@ impl Position {
                 key = key.rotate_left(7);
             }
         }
-        key ^ (self.side as u64)
-            ^ ((self.castling as u64) << 8)
-            ^ (self.ep.unwrap_or(64) as u64)
-            ^ ((self.halfmove as u64) << 16)
+        key ^ (self.side as u64) ^ ((self.castling as u64) << 8) ^ (self.ep.unwrap_or(64) as u64)
     }
 }
 
