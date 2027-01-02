@@ -6,7 +6,7 @@
 [Black "Stockfish 2200"]
 [Result "0-1"]
 
-1. Nf3 d5 2. Nc3 Nc6 3. a4 Bg4 4. d4 Nf6 5. Ne5 Bf5 6. Bf4 h5 7. Nxc6 bxc6 8. h4 e6 9. e3 Qb8 10. Rb1 Bd6 11. Bd3 Qb4 12. Bxf5 Bxf4 13. Bxe6 Bd6 14. Bf5 c5 15. O-O O-O 16. Qd3 g6 17. Bxg6 fxg6 18. Qxg6+ Kh8 19. Nxd5 Nxd5 20. Qxh5+ Kg7 21. Qg5+ Kh7 22. Qxd5 cxd4 23. Qh5+ Kg7 24. Qg5+ Kh8 25. Qh6+ Kg8 26. Qg6+ Kh8 27. Qh6+ Kg8 28. Qg6+ Kh8 29. Qh5+ Kg8 30. Qg4+ Kh8 31. Qh5+ Kg8 32. Qg6+ Kh8 33. Qh6+ Kg8 34. Qg6+ Kh8 35. Qh5+ Kg8 36. Qd5+ Kh7 37. exd4 Qd2 38. Qh5+ Kg7 39. Qd1 Qh6 40. g3 Qg6 41. h5 Qg5 42. Kh1 Rf6 43. b3 Rg8 44. f4 Qf5 45. Rf2 Kh7 46. Qf3 Qh3+ 47. Rh2 Qxg3 48. Qxg3 Rxg3 49. Rh4 Rf3 50. d5 Rc3 51. Rc1 Rf5 52. h6 Rxf4 53. Rxf4 Bxf4 54. Rf1 Bd6 55. Rf6 Rxc2 56. Kg1 Rb2 57. a5 a6 58. Re6 Rxb3 59. Kf2 Rb5 60. Kf3 Rxd5 61. Kg4 Rc5 62. Kf3 Rb5 63. Kg4 Rd5 64. Kf3 Rxa5 65. Kg4 Rd5 66. Rf6 Ra5 67. Re6 Rc5 68. Rf6 Re5 69. Kf3 a5 70. Kg4 Rd5 71. Re6 Re5 72. Rxe5 Bxe5 73. Kh5 Bf4 74. Kg4 a4 75. Kxf4 Kxh6 76. Ke4 Kg5 77. Kd3 Kf6 78. Kc2 c5 79. Kb2 Ke5 80. Ka3 c4 81. Kxa4 Kd4 82. Kb4 c3 83. Kb3 Kd3 84. Ka2 Kd2 85. Ka3 c2 86. Kb2 Kd1 87. Ka3 Ke2 88. Ka2 Kd1 89. Ka3 Kc1 90. Ka2 Kd2 91. Ka3 Kd3 92. Kb4 Ke4 93. Kb5 Ke5 94. Ka6 Kd5 95. Ka7 Kc6 96. Kb8 Kb6 97. Kc8 Kb5 98. Kb7 c1=Q 99. Ka7 Kc6 100. Ka8 Qb2 101. Ka7 Qb7# 0-1
+1. Nf3 e6 2. Nc3 c5 3. d4 cxd4 4. Nxd4 d5 5. Be3 e5 6. Nf3 e4 7. Nd4 Nc6 8. f4 Nf6 9. h4 Ng4 10. Bg1 h5 11. a4 e3 12. Qd3 Nb4 13. Qb5+ Bd7 14. Qxb7 Bc5 15. Nb3 Rb8 16. Nxc5 Nxc2+ 17. Kd1 Rxb7 18. Nxb7 Qb6 19. Kxc2 Qxb7 20. Rd1 O-O 21. Rh3 Rb8 22. Nb5 Bxb5 23. axb5 Qxb5 24. Rxd5 Qb3+ 25. Kc1 Qc4+ 26. Kb1 Qb3 27. Rd2 exd2 28. Rxb3 d1=Q+ 29. Ka2 Qxb3+ 30. Kb1 Qxb2# 0-1
 
 [Event "LogicFish training match"]
 [Site "GitHub Actions"]
@@ -16,7 +16,7 @@
 [Black "LogicFish-Rust"]
 [Result "1-0"]
 
-1. d4 Nc6 2. Nc3 Nf6 3. e4 d5 4. e5 Ne4 5. Nxe4 dxe4 6. c3 f6 7. Nh3 Bxh3 8. gxh3 a5 9. Bc4 h5 10. Be6 a4 11. f3 fxe5 12. Be3 exd4 13. cxd4 Qd6 14. d5 exf3 15. O-O Ne5 16. Bf4 b5 17. Qd4 c5 18. Qxe5 a3 19. Qf5 Qb6 20. b4 cxb4+ 21. Kh1 h4 22. Rxf3 Kd8 23. Qc2 Qa7 24. Rd1 Qb6 25. Rff1 Qa5 26. Qc6 Qa7 27. Bc7+ Qxc7 28. Qxa8+ Qb8 29. Qxb8# 1-0
+1. e3 Nc6 2. c4 Nf6 3. Nf3 h5 4. d4 d5 5. a3 a5 6. Bd3 dxc4 7. Be2 Be6 8. Qa4 Nd5 9. Nc3 Nxc3 10. bxc3 Qd5 11. Nd2 b5 12. Qc2 O-O-O 13. e4 Qg5 14. Qb1 b4 15. h4 Qxg2 16. Bf3 Qxh1+ 17. Bxh1 bxc3 18. d5 Ne5 19. Nxc4 Nxc4 20. Qd3 Bxd5 21. exd5 Nb6 22. Be3 Rd6 23. Rc1 Kd8 24. Qxc3 Nxd5 25. Qc2 e6 26. Ke2 Rd7 27. Qa4 f5 28. Bg5+ Be7 29. Bd2 Nb6 30. Qb5 Bxa3 31. Bg5+ Be7 32. Be3 Bxh4 33. Bc6 Rd5 34. Bxd5 exd5 35. Kf1 d4 36. Bd2 Rf8 37. Qc5 Ke8 38. Qe5+ Be7 39. Bg5 Rf6 40. Rxc7 Nd7 41. Qd5 Nb6 42. Qg8+ Bf8 43. Bxf6 gxf6 44. Ra7 Nd7 45. Qe6+ Be7 46. Qxd7+ Kf8 47. Rc7 a4 48. Kg2 Kf7 49. Qxe7+ Kg8 50. Qe8# 1-0
 
 [Event "LogicFish training match"]
 [Site "GitHub Actions"]
@@ -24,9 +24,9 @@
 [Round "3"]
 [White "LogicFish-Rust"]
 [Black "Stockfish 2200"]
-[Result "1/2-1/2"]
+[Result "1-0"]
 
-1. b3 e5 2. Nf3 e4 3. Ne5 d5 4. Nc3 c6 5. h4 Bd6 6. d4 Bb4 7. Bd2 f6 8. Nxe4 Bxd2+ 9. Nxd2 fxe5 10. dxe5 Qe7 11. f4 Bg4 12. c4 Na6 13. cxd5 Qb4 14. g3 cxd5 15. Bh3 Bxh3 16. a3 Qc3 17. Rxh3 Rc8 18. b4 Rc7 19. h5 b6 20. Qa4+ b5 21. Qxb5+ Rd7 22. Ra2 Nc7 23. Qb8+ Rd8 24. Qxa7 Nh6 25. Qc5 Qxc5 26. bxc5 O-O 27. e4 Nb5 28. exd5 Rxd5 29. c6 Rc5 30. a4 Rc1+ 31. Kf2 Ng4+ 32. Kg2 Nc7 33. Ne4 Re1 34. Rh4 Rxe4 35. Rxg4 Rd8 36. Kf3 Rc4 37. a5 Rxc6 38. Ra3 Kh8 39. f5 Re8 40. e6 Rc5 41. Ke4 Rf8 42. Rf4 g6 43. fxg6 Re8 44. Rf6 Nb5 45. Rd3 hxg6 46. Rxg6 Rc1 47. Rd7 Nc7 48. Rh6+ Kg8 49. Rg6+ Kh8 50. Rh6+ Kg8 51. Rg6+ Kh8 52. Rh6+ Kg8 53. Rg6+ Kh8 54. Rh6+ Kg8 55. Rg6+ Kh8 1/2-1/2
+1. g3 e6 2. Nc3 Nf6 3. Nf3 d5 4. a4 c5 5. d4 h6 6. h4 Bd7 7. Be3 Qb6 8. b3 Nc6 9. Bh3 cxd4 10. Bxd4 Nxd4 11. Qxd4 Bb4 12. Qxb6 Bxc3+ 13. Kf1 axb6 14. Rd1 g6 15. Nd4 O-O 16. e3 Ne4 17. Bg2 Nc5 18. f4 h5 19. Rh2 Rae8 20. Ke2 f5 21. Nb5 Bg7 22. Rd2 Rb8 23. Nd4 Rfe8 24. Bf3 Rbc8 25. Rh1 Kf8 26. Rb1 Ra8 27. Rbd1 Ne4 28. Bxe4 fxe4 29. Rf1 Ke7 30. Kf2 Bxd4 31. Rxd4 b5 32. axb5 Rf8 33. c4 Rfd8 34. Rd2 Rdc8 35. cxd5 Ra3 36. d6+ Kf8 37. b4 Rd3 38. Rfd1 Bxb5 39. d7 Ra8 40. Rxd3 exd3 41. e4 Ke7 42. Ke3 Kxd7 43. Kd4 Rc8 44. Rd2 Rc6 45. Rd1 Ba4 46. Rxd3 Rc1 47. Ke5+ Ke7 48. Rd6 Bd7 49. Rd3 Rc4 50. Rd4 Rc1 51. Rd3 Bb5 52. Rd6 Bc6 53. Rxe6+ Kf8 54. Kf6 Rg1 55. Kxg6 Kg8 56. f5 Rxg3+ 57. Kxh5 Kf8 58. Rf6+ Kg7 59. Re6 Kf7 60. e5 Re3 61. Rf6+ Ke8 62. Re6+ Kf7 63. Rf6+ Kg7 64. Re6 Rg3 65. f6+ Kf8 66. Kh6 Ba4 67. Re7 Rg4 68. Rxb7 Be8 69. h5 Bc6 70. Rb6 Bd7 71. e6 Bxe6 72. Rxe6 Rxb4 73. Re7 Rb1 74. Kg5 Rg1+ 75. Kf5 Rf1+ 76. Kg5 Rg1+ 77. Kf5 Rh1 78. Kg5 Kg8 79. h6 Kf8 80. Rg7 Rd1 81. h7 Rh1 82. Rg8+ Kf7 83. h8=Q Rd1 84. Qh5+ Kxg8 85. Qg6+ Kf8 86. Qg7+ Ke8 87. Qe7# 1-0
 
 [Event "LogicFish training match"]
 [Site "GitHub Actions"]
@@ -36,7 +36,7 @@
 [Black "LogicFish-Rust"]
 [Result "1-0"]
 
-1. e4 Nc6 2. Bb5 Nf6 3. d3 a6 4. Ba4 b5 5. Bb3 Na5 6. e5 Nxb3 7. axb3 Nd5 8. c4 Nb6 9. Nc3 b4 10. Nb1 f6 11. Be3 fxe5 12. d4 exd4 13. Bxd4 h5 14. Bxb6 cxb6 15. Qd3 d6 16. Nf3 e5 17. Qg6+ Ke7 18. O-O Qe8 19. Nh4 Be6 20. Rd1 Kd7 21. Qd3 Bg4 22. f3 e4 23. Qd5 g5 24. Qb7+ Ke6 25. fxg4 gxh4 26. Nd2 e3 27. Nf3 hxg4 28. Qd5+ Kd7 29. Nd4 Ke7 30. Rf1 Rc8 31. Qb7+ Kd8 32. Rf7 Qxf7 33. Qxf7 Be7 34. Qf5 g3 35. Ne6+ Ke8 36. Qg6+ Kd7 37. Qf5 gxh2+ 38. Kh1 Ke8 39. Re1 b5 40. Rxe3 bxc4 41. Ng7+ Kd8 42. bxc4 Rxc4 43. Qa5+ Kd7 44. Qf5+ Kd8 45. Ne6+ Ke8 46. Qg6+ Kd7 47. Re1 d5 48. Nf4 Rxf4 49. Qe6+ Kc7 50. Qxe7+ Kc6 51. b3 Kb5 52. Re6 Rf1+ 53. Kxh2 Rh1+ 54. Kxh1 Rb8 55. Qd6 d4 56. Qc6+ Ka5 57. Rg6 Rb5 58. Qxa6# 1-0
+1. e4 Nc6 2. Nc3 Nf6 3. Nf3 e5 4. d4 Bb4 5. Qd3 exd4 6. Nxd4 Qe7 7. Nxc6 Bxc3+ 8. Qxc3 Qxe4+ 9. Be2 Qxc6 10. Qe5+ Kf8 11. O-O Qxc2 12. Re1 d6 13. Qxf6 gxf6 14. Bh6+ Kg8 15. Bd3 Qa4 16. Re3 Bg4 17. Rg3 Qd7 18. h3 f5 19. Re1 Re8 20. Rxe8+ Qxe8 21. Bxf5 Qe1+ 22. Kh2 f6 23. Bxg4 Kf7 24. Bh5+ Ke7 25. Re3+ Qxe3 26. fxe3 a5 27. Be2 Ke6 28. Kg3 Rg8+ 29. Kf3 c5 30. e4 Rg6 31. Bc1 d5 32. exd5+ Kxd5 33. a4 c4 34. g3 f5 35. Be3 Re6 36. Kf2 b6 37. Bd1 Ke5 38. Bc2 Rf6 39. Bd2 Kd5 40. Be3 h6 41. Kf3 Ke5 42. Kf2 Kd5 43. Bd1 Ke5 44. Bf3 Re6 45. Be2 Kd5 46. Bd1 Ke5 47. Bc2 Rf6 48. h4 Kd5 49. Bd1 Ke5 50. Bf3 Rg6 51. h5 Re6 52. Bh1 Rf6 53. Bb7 Re6 54. Ba6 Kd5 55. Bb7+ Ke5 56. Ba6 Kd5 57. Ke2 Rf6 58. Kf3 Re6 59. Bb7+ Ke5 60. Ba6 Kd5 61. Kf2 Rf6 62. Ke2 Re6 63. Kf3 Rf6 64. Bb5 Rd6 65. Be8 Ke6 66. Bb5 Kd5 67. Ke2 Re6 68. Kd2 f4 69. gxf4 Rd6 70. Be8 Rf6 71. Bg6 Kc6 72. f5 Kd5 73. Kc3 Ke4 74. Bxh6 Kd5 75. Bg5 Rc6 76. Bh6 Rc8 77. f6 Kd6 78. f7 Ke7 79. f8=Q+ Rxf8 80. Bxf8+ Kxf8 81. Bf5 Ke7 82. h6 Kf6 83. Bc2 Kf7 84. Bb1 Kf6 85. Bc2 Kf7 86. Bh7 Kf6 87. Be4 Kf7 88. Bg6+ Kxg6 89. Kd4 c3 90. Kxc3 Kxh6 91. Kd4 Kg5 92. Kd5 b5 93. axb5 a4 94. b6 Kg4 95. Kc4 Kh4 96. Kb5 Kh5 97. Kb4 Kh6 98. b7 Kg6 99. Kb5 Kh6 100. b8=Q a3 101. Qf4+ Kg6 102. bxa3 Kh7 103. a4 Kg8 104. Ka6 Kh8 105. Qg3 Kh7 106. Kb6 Kh8 107. Qg1 Kh7 108. Qg5 Kh8 109. Qe7 Kg8 110. Qd7 Kh8 111. Qe7 Kg8 112. Qa7 Kh8 113. a5 Kg8 114. Qe7 Kh8 115. a6 Kg8 116. Qb7 Kh8 117. Qd7 Kg8 118. a7 Kh8 119. Kb7 Kg8 120. Qc7 Kh8 121. a8=Q# 1-0
 
 [Event "LogicFish training match"]
 [Site "GitHub Actions"]
@@ -44,9 +44,9 @@
 [Round "5"]
 [White "LogicFish-Rust"]
 [Black "Stockfish 2200"]
-[Result "1/2-1/2"]
+[Result "1-0"]
 
-1. b3 Nc6 2. Nf3 d5 3. Nc3 d4 4. Ne4 a6 5. h4 Bg4 6. Nfg5 e5 7. f3 Bd7 8. Ng3 f5 9. Nh5 g6 10. Ng3 h6 11. N5e4 fxe4 12. Nxe4 Be6 13. c3 Qe7 14. h5 O-O-O 15. hxg6 Nf6 16. Qc2 Kb8 17. Nxf6 d3 18. exd3 Qxf6 19. a4 Rg8 20. Be2 Qxg6 21. g4 Qf6 22. a5 Bf7 23. Ba3 Bxa3 24. Rxa3 Be6 25. Ra2 Bd5 26. Ra4 Bxf3 27. O-O Nd4 28. Rxd4 Rxd4 29. Bxf3 Rdxg4+ 30. Kf2 Rg3 31. Ke2 Rf8 32. Kd1 Qg5 33. Be2 Qg7 34. Rxf8+ Qxf8 35. Qb2 Rg1+ 36. Kc2 Rg2 37. Bh5 Rg5 38. Be2 Rg1 39. b4 Qf2 40. Bd1 e4 41. dxe4 Qf1 42. Bh5 Qb5 43. Bf7 Qe2 44. Kb3 Rd1 45. Bc4 Qe1 46. Bd3 Rxd2 47. Bc2 h5 48. c4 Qg3+ 49. Qc3 Qf4 50. Kb2 Rf2 51. Qh8+ Qf8 52. Qxf8+ Rxf8 53. Bd1 h4 54. Bg4 Rf1 55. Kc2 Rf4 56. Bf5 h3 57. Bxh3 c5 58. Bf5 cxb4 59. Kb3 Kc7 60. Kxb4 Rh4 61. c5 Kc6 62. Bg6 Rf4 63. Kc4 Kc7 64. Bf5 Kc6 65. Bg6 Rf1 66. Be8+ Kc7 67. Kc3 Ra1 68. Kb4 Re1 69. Bg6 Rd1 70. Kc4 Ra1 71. Kb4 Re1 72. Kc4 Ra1 73. Kb4 Rb1+ 74. Kc4 Rb5 75. e5 Rxa5 76. e6 Kd8 77. Be4 Ra4+ 78. Kd5 Ke7 79. Bd3 a5 80. Bc4 Ra1 81. c6 bxc6+ 82. Kxc6 Rb1 83. Bd5 a4 84. Kc5 Rb2 85. Kc4 Rd2 86. Be4 a3 87. Bb1 Re2 88. Kb4 a2 89. Bxa2 Rxa2 90. Kb3 Rd2 91. Kb4 Rd1 92. Kc3 Rd8 93. Kb3 Rd3+ 94. Kc4 Rd2 95. Kc3 Ra2 96. Kb3 Ra7 97. Kb4 Rc7 98. Kb3 Kd6 99. e7 Kd7 100. e8=Q+ Kxe8 101. Kb4 Ra7 102. Kc4 Rd7 103. Kc5 Ra7 104. Kc6 Re7 105. Kc5 Re5+ 106. Kd4 Re1 107. Kd5 Re7 108. Kc4 Kd8 109. Kd4 Kd7 110. Kc4 Kc8 111. Kd4 Kd8 112. Kd5 Ke8 113. Kd4 Kd8 114. Kd5 Re8 115. Kc4 Kd7 116. Kd4 Re6 117. Kd5 Rd6+ 118. Ke4 Kc8 119. Ke5 Rc6 120. Ke4 Re6+ 121. Kd5 Rh6 122. Kc4 Kd7 123. Kd5 Re6 124. Kc4 Kd6 125. Kd4 Kc6 126. Kc3 Kb7 127. Kc4 Kc6 128. Kd4 Kc7 129. Kc4 Kd6 130. Kd4 Kc6 131. Kc3 Kc5 132. Kd3 Kb6 133. Kc4 Kb7 134. Kc5 Re7 135. Kd5 Re1 136. Kd6 Re8 137. Kd5 Kc7 138. Kc4 Kc6 139. Kd4 Re1 140. Kc4 Re8 141. Kd4 Re1 142. Kc4 Re3 143. Kd4 Rh3 144. Ke4 Kc5 145. Kf5 Rh7 146. Ke4 Rh4+ 147. Ke5 Kb5 148. Kf5 Rb4 149. Kg5 Rb3 150. Kh5 Re3 151. Kg4 Rd3 152. Kf4 Rb3 153. Ke4 Re3+ 154. Kxe3 1/2-1/2
+1. g3 e5 2. Nc3 d5 3. h4 Nf6 4. d4 exd4 5. Qxd4 h6 6. Qe5+ Be6 7. Nb5 Na6 8. Nf3 c5 9. a4 Nd7 10. Nd6+ Bxd6 11. Qxd6 Rc8 12. Bd2 Rc6 13. Qf4 Nc7 14. O-O-O d4 15. Ne5 Rd6 16. Nxf7 O-O 17. Nxd8 Ne5 18. Qxe5 Ra6 19. Qxc7 Bc8 20. Qxc8 Rxa4 21. Kb1 c4 22. Qd7 Ra6 23. Ne6 Rf7 24. Qe8+ Kh7 25. Qxf7 Rxe6 26. Qxe6 d3 27. Bc3 h5 28. cxd3 cxd3 29. Qf7 Kh8 30. Qxg7# 1-0
 
 [Event "LogicFish training match"]
 [Site "GitHub Actions"]
@@ -56,7 +56,7 @@
 [Black "LogicFish-Rust"]
 [Result "1-0"]
 
-1. e4 Nc6 2. Bb5 Nf6 3. Nc3 a6 4. Bc4 b5 5. Bd5 b4 6. Nce2 e5 7. c4 Bd6 8. d3 Nxd5 9. exd5 Ne7 10. Nf3 c5 11. O-O h5 12. Ng5 f5 13. f4 O-O 14. Ng3 h4 15. fxe5 Bxe5 16. Qh5 Bd4+ 17. Kh1 Re8 18. Qf7+ Kh8 19. Qh5+ Kg8 20. Qh7+ Kf8 21. Nxf5 Nxf5 22. Rxf5+ Bf6 23. Bf4 Re6 24. d6 Rxd6 25. Bxd6+ Qe7 26. Qh8# 1-0
+1. c3 Nf6 2. d4 Nc6 3. Nd2 g5 4. e4 a5 5. f4 gxf4 6. e5 Nd5 7. Qf3 e6 8. Nh3 d6 9. Nc4 dxe5 10. Nxe5 Nxe5 11. dxe5 Qh4+ 12. g3 fxg3 13. Bb5+ c6 14. hxg3 Qe7 15. Bg5 Qc7 16. Be2 Qxe5 17. Rf1 f5 18. Qh5+ Kd7 19. O-O-O b5 20. Qf7+ Kd6 21. Bf4 Bh6 22. Bxh6 Qxe2 23. Rf2 Qg4 24. Bf4+ Kc5 25. Rxd5+ exd5 26. Qc7 Rd8 27. Qxd8 Qxh3 28. Be3+ Kc4 29. Kc2 a4 30. Qb6 Qxg3 31. Qd4# 1-0
 
 [Event "LogicFish training match"]
 [Site "GitHub Actions"]
@@ -64,9 +64,9 @@
 [Round "7"]
 [White "LogicFish-Rust"]
 [Black "Stockfish 2200"]
-[Result "1-0"]
+[Result "0-1"]
 
-1. Nf3 e6 2. Nc3 d5 3. b3 a6 4. h4 c5 5. g4 Nc6 6. d4 h6 7. Be3 cxd4 8. Nxd4 Ne5 9. f3 Bd7 10. Bf4 Ng6 11. Bg3 Qa5 12. Qd3 Bb4 13. O-O-O Bxc3 14. a4 Qc5 15. Bd6 Qxd6 16. Qxc3 Rc8 17. Qe3 Qc7 18. h5 Nf4 19. a5 f6 20. Qd2 Ne7 21. e3 e5 22. exf4 exd4 23. Bd3 Nc6 24. b4 Qd6 25. Bg6+ Kf8 26. Rhg1 Ne7 27. Qxd4 Be8 28. Bxe8 Rc4 29. Qxc4 Kxe8 30. Qd4 Kd7 31. c3 Rc8 32. Rge1 b6 33. axb6 Qxb6 34. Qxb6 Rxc3+ 35. Kb2 Rxf3 36. Qb7+ Kd8 37. Rxe7 Rd3 38. Qc7# 1-0
+1. g3 c6 2. Nf3 d5 3. Nc3 Bf5 4. h3 e6 5. g4 d4 6. gxf5 dxc3 7. fxe6 cxd2+ 8. Qxd2 fxe6 9. Qxd8+ Kxd8 10. Ne5 Ke7 11. Bg5+ Ke8 12. Bf4 Nd7 13. Nxd7 Kxd7 14. e4 Ke8 15. f3 Kf7 16. c4 Ne7 17. a4 Rg8 18. Bd3 Ng6 19. Bg3 Rd8 20. Rd1 e5 21. h4 h5 22. b3 Bc5 23. Kd2 Rgf8 24. Ke2 Ke6 25. Rh3 Rf7 26. Rd2 Rfd7 27. Bh2 a6 28. Rd1 Rd6 29. Bg3 R6d7 30. Bh2 Rf8 31. Bg3 Kf7 32. a5 Bb4 33. Ke3 Rfd8 34. Ke2 Ke6 35. Rhh1 Be7 36. Bc2 Rxd1 37. Bxd1 Bb4 38. Rg1 Kf7 39. c5 Kf6 40. Rf1 Bxa5 41. f4 exf4 42. Bxf4 Nxf4+ 43. Rxf4+ Ke7 44. Rf1 Bc3 45. Rh1 Bb4 46. Rg1 Kf6 47. Rf1+ Kg6 48. e5 Rd5 49. e6 Rxc5 50. Kd3 Re5 51. Bc2 Kh6 52. Rf7 b5 53. Rf4 Be1 54. Re4 Rxe4 55. Kxe4 Bxh4 56. Ke5 Be7 57. Be4 h4 58. Bxc6 Kg5 59. Bb7 a5 60. Ba6 a4 61. bxa4 bxa4 62. Kd4 h3 63. Bc4 a3 64. Kc3 Kf4 65. Bd5 h2 66. Kb3 Kg3 67. Kc3 g5 68. Kc2 Kg4 69. Kc3 Kg3 70. Kc2 Kf2 71. Kc3 Kf1 72. Bc6 Kf2 73. Bb7 Ke3 74. Kc2 Kf2 75. Kc3 Ke3 76. Kc2 Kd4 77. Bc6 g4 78. Kb3 Bf8 79. Bb7 Be7 80. Bg2 Ke3 81. Kc3 Bf8 82. Bh1 g3 83. Bd5 Kf2 84. e7 Bxe7 85. Kb3 Bc5 86. Bc6 Be7 87. Bb7 g2 88. Ka2 Bc5 89. Bc6 Kf1 90. Bd5 Kf2 91. Bc6 h1=Q 92. Bxg2 Kxg2 93. Kb3 Qc1 94. Ka4 Qc4+ 95. Ka5 Qb3 96. Ka6 a2 97. Ka5 a1=R# 0-1
 
 [Event "LogicFish training match"]
 [Site "GitHub Actions"]
@@ -76,7 +76,7 @@
 [Black "LogicFish-Rust"]
 [Result "1-0"]
 
-1. Nf3 d5 2. d4 Nc6 3. e3 Nf6 4. h3 a5 5. c4 Ne4 6. Bd2 Be6 7. Be2 dxc4 8. Bc3 h5 9. Nbd2 Nxc3 10. bxc3 b5 11. a4 b4 12. Nxc4 bxc3 13. Nce5 Bd5 14. Bb5 Qd6 15. Rc1 f6 16. Nc4 Bxc4 17. Bxc4 Qb4 18. Qd3 g5 19. O-O Na7 20. Rxc3 Qxa4 21. Rfc1 Qd7 22. Qe4 Rc8 23. Be6 Qd6 24. Qf5 Ra8 25. h4 g4 26. Nd2 c6 27. Ne4 Qb4 28. Rc4 Qb8 29. Rc5 Qb2 30. Qg6+ Kd8 31. d5 Qa2 32. Qf5 Qb2 33. dxc6 Kc7 34. Qd5 Rb8 35. Qd7+ Kb6 36. c7 Rc8 37. Nd2 Ka6 38. Qd3+ Kb6 39. Bxc8 Qxc1+ 40. Rxc1 Nb5 41. Rb1 Kxc7 42. Qd7+ Kb8 43. Qxb5+ Kxc8 44. Qc6+ Kd8 45. Qd5+ Kc8 46. Qc6+ Kd8 47. Ne4 e6 48. Rb8+ Ke7 49. Rb7+ Kd8 50. Rd7+ Ke8 51. Nxf6# 1-0
+1. e4 Nc6 2. Nf3 d5 3. exd5 Qxd5 4. d4 Nf6 5. Nc3 Qe6+ 6. Be2 Nb4 7. O-O Qf5 8. Nb5 Qxc2 9. Bd3 Qxd1 10. Rxd1 Nfd5 11. Bf1 c6 12. Nc3 Bg4 13. a3 Nxc3 14. bxc3 Bxf3 15. gxf3 Nd5 16. c4 Nf6 17. d5 Rd8 18. Rb1 b6 19. Bd3 cxd5 20. Bb2 d4 21. c5 bxc5 22. Bb5+ Nd7 23. Bc3 a6 24. Bc6 Rc8 25. Ba4 Ra8 26. Rb7 f6 27. Rxd7 Kf7 28. Bd2 Kg6 29. Re1 Rb8 30. f4 h6 31. Bc2+ Kf7 32. Be4 g6 33. Kg2 f5 34. Bd5+ Ke8 35. Ra7 Rb6 36. Re6 Rb2 37. Be1 g5 38. Rc6 Rb8 39. Ba5 c4 40. Bb4 c3 41. Rac7 gxf4 42. Be6 Rd8 43. Ba5 Rg8+ 44. Bxg8 Bg7 45. Be6 Kf8 46. Rc8 Bf6 47. Rxd8+ Kg7 48. Rg8+ Kh7 49. Kh3 h5 50. Rgc8 Kg6 51. a4 d3 52. Rg8+ Kh7 53. Rg1 Kh6 54. Bxf5 h4 55. Bxd3 Kh5 56. Rg8 c2 57. Bg6+ Kh6 58. Bd3 c1=Q 59. Rxc1 Kh5 60. Rc6 e6 61. Rc7 Bg5 62. Bg6+ Kh6 63. Bd3 Kh5 64. Rg6 e5 65. Rcg7 f3 66. Rh7+ Bh6 67. Bc2 e4 68. Rhxh6# 1-0
 
 [Event "LogicFish training match"]
 [Site "GitHub Actions"]
@@ -84,9 +84,9 @@
 [Round "9"]
 [White "LogicFish-Rust"]
 [Black "Stockfish 2200"]
-[Result "0-1"]
+[Result "1-0"]
 
-1. Nf3 d5 2. Nc3 d4 3. Ne4 Nc6 4. h4 g6 5. c3 Bg7 6. Nxd4 Nxd4 7. cxd4 Qxd4 8. f3 Nf6 9. e3 Qd7 10. Nc5 Qd6 11. d4 O-O 12. Bc4 b6 13. Nd3 Nd7 14. g4 Bb7 15. Rg1 Qh2 16. Kf1 Qxh4 17. a4 c5 18. dxc5 Nxc5 19. Nxc5 Qh3+ 20. Kf2 Rfd8 21. Nd3 Bf6 22. Rg3 Bh4 23. Qg1 Rac8 24. Ne5 Rd5 25. f4 Rxe5 26. b3 Qxg4 27. fxe5 Qf3+ 28. Ke1 Rd8 29. Be2 Bxg3+ 30. Qxg3 Qxg3+ 31. Kf1 Qh3+ 32. Kf2 Qg2+ 33. Ke1 Qg1+ 34. Bf1 Bf3 35. b4 Rd1# 0-1
+1. b3 c5 2. Nc3 d5 3. Nf3 d4 4. Ne4 f5 5. Nxc5 e5 6. b4 Qc7 7. c3 b6 8. Qa4+ Kd8 9. Nb3 Bd6 10. cxd4 Bd7 11. b5 Nc6 12. bxc6 Bxc6 13. Qc4 e4 14. Ng5 Ke8 15. Nf7 Ne7 16. Nxh8 Nd5 17. d3 e3 18. Bxe3 b5 19. Qc2 Rd8 20. Bd2 Ba3 21. e4 Nb4 22. Qc3 Qe7 23. Na5 Rc8 24. Kd1 fxe4 25. dxe4 Qd7 26. Qxa3 Nc2 27. Kxc2 b4 28. Qxb4 a6 29. Nxc6 Qxc6+ 30. Kd3 Rc7 31. Rc1 Qxc1 32. Bxc1 g6 33. Bf4 Rf7 34. Qb8+ Kd7 35. Qd6+ Kc8 36. Nxf7 h6 37. Qc7# 1-0
 
 [Event "LogicFish training match"]
 [Site "GitHub Actions"]
@@ -96,7 +96,7 @@
 [Black "LogicFish-Rust"]
 [Result "1-0"]
 
-1. e3 Nf6 2. c4 d5 3. Nf3 Nc6 4. cxd5 Nxd5 5. d4 f5 6. Nbd2 h5 7. a3 Be6 8. Ng5 Bd7 9. Bc4 e6 10. h4 Na5 11. Ba2 Bd6 12. e4 Nf4 13. b4 Nxg2+ 14. Kf1 Nxh4 15. Nb1 Be7 16. Rxh4 Bxg5 17. Rxh5 Bh6 18. bxa5 c6 19. Rxh6 gxh6 20. Qh5+ Ke7 21. Bd2 fxe4 22. Bb4+ Kf6 23. Nc3 Kg7 24. Nxe4 b6 25. a6 Re8 26. a4 Rb8 27. Ke2 Kh7 28. Rh1 Re7 29. Qxh6+ Kg8 30. Rg1+ Kf7 31. Qf6+ Ke8 32. Rg8# 1-0
+1. c4 e5 2. a3 Nc6 3. d3 Nf6 4. e4 Bc5 5. Be3 Bxe3 6. fxe3 h5 7. Nf3 Ng4 8. Qd2 a5 9. h3 Nf6 10. Qf2 O-O 11. Nc3 Kh8 12. O-O-O d6 13. Rg1 b6 14. Be2 Qe8 15. Nb5 Qe7 16. g4 hxg4 17. hxg4 Nxg4 18. Rxg4 Bxg4 19. Qh2+ Kg8 20. Nxc7 Bxf3 21. Nd5 Qd8 22. Bxf3 f5 23. Rh1 Kf7 24. Qh5+ Ke6 25. Qg6+ Kd7 26. exf5 Kc8 27. Nc3 Qd7 28. Rh7 Rxf5 29. Bg4 Ne7 30. Qxg7 Ra6 31. Qh8+ Qd8 32. Qf6 Qd7 33. Qh8+ Qd8 34. Qg7 Qd7 35. Bxf5 Qxf5 36. Qxe7 Qxh7 37. Qxh7 a4 38. Nd5 Kb8 39. Ne7 Ra8 40. Qh4 Ka7 41. Nd5 Rb8 42. Nb4 Ka8 43. Kd2 Rf8 44. Kc3 Rc8 45. Qh7 Rb8 46. Qh1+ Rb7 47. Qd5 b5 48. Qe4 bxc4 49. Qf5 cxd3 50. Kd2 Ka7 51. Qg6 Rb6 52. Qh7+ Kb8 53. Qe7 Kc8 54. Kxd3 Kb8 55. Qd8+ Kb7 56. Kc3 d5 57. Qd7+ Kb8 58. Qxd5 e4 59. Qe5+ Kb7 60. Qe8 Rh6 61. Qe7+ Kb6 62. Qf8 Rh7 63. Qf6+ Kb7 64. Qa6+ Kb8 65. Qc6 Rh1 66. Qe8+ Kc7 67. Qc6+ Kd8 68. Qd6+ Kc8 69. Qe6+ Kb8 70. Qe5+ Kc8 71. Nd5 Kd7 72. Qxe4 Rc1+ 73. Kd4 Kc8 74. Qe6+ Kb7 75. Ke5 Rc2 76. Qd7+ Kb8 77. Qb5+ Kc8 78. Kf5 Rf2+ 79. Ke6 Rc2 80. Qb6 Rc6+ 81. Qxc6+ Kb8 82. Kf5 Ka7 83. Kf6 Kb8 84. e4 Ka7 85. Qb6+ Ka8 86. Qa6+ Kb8 87. Qa5 Kb7 88. Kf5 Kc6 89. e5 Kd7 90. Qc7+ Ke8 91. Qe7# 1-0
 
 [Event "LogicFish training match"]
 [Site "GitHub Actions"]
@@ -106,7 +106,7 @@
 [Black "Stockfish 2200"]
 [Result "0-1"]
 
-1. e3 Nc6 2. Nc3 a6 3. Nf3 Nh6 4. Nd5 e6 5. Nf4 d5 6. h4 e5 7. Ne2 Bg4 8. d4 e4 9. Ng5 Bd6 10. c4 Nb4 11. f4 Nd3+ 12. Kd2 Bb4+ 13. Kc2 b5 14. cxd5 Nf2 15. Nxe4 Nxd1 16. Kxd1 Qxd5 17. Nc3 Bxc3 18. bxc3 O-O 19. Ba3 c6 20. Bxf8 Nf5 21. e4 Qxe4 22. Bxg7 Nxg7 23. Kd2 Bf5 24. Rg1 Re8 25. Rc1 Qe3+ 26. Kd1 Qd3+ 27. Ke1 Qe3 28. Kd1 Qd3+ 29. Ke1 Bg4 30. Rc2 Qxc2 31. Kf2 Nf5 32. Rh1 Kf8 33. Kg1 Ne3 34. Ng3 f5 35. c4 bxc4 36. Kh2 Bf3 37. Rg1 Qf2 38. Kh3 Nxf1 39. Nxf5 Qxg1 40. gxf3 Re2 41. d5 Rh2# 0-1
+1. b3 e5 2. Nc3 Nf6 3. Nf3 e4 4. Ne5 d6 5. Nc4 b5 6. Nxb5 d5 7. Ne5 c5 8. c4 a6 9. Nc3 Bd6 10. d4 cxd4 11. Qxd4 Qe7 12. Bf4 Bc5 13. Qd2 d4 14. Rd1 e3 15. fxe3 dxc3 16. Qd3 Bb7 17. a4 O-O 18. h4 Nc6 19. Nxc6 Bxc6 20. Rc1 Rad8 21. Qc2 Bb4 22. h5 Be4 23. Qa2 Ng4 24. Rc2 Qd7 25. Qb1 Bxc2 26. Qxc2 Qd2+ 27. Qxd2 c2 28. Qxb4 Rd1# 0-1
 
 [Event "LogicFish training match"]
 [Site "GitHub Actions"]
@@ -116,7 +116,7 @@
 [Black "LogicFish-Rust"]
 [Result "0-1"]
 
-1. c4 Nf6 2. Nc3 a5 3. Nf3 Nc6 4. e4 e5 5. d4 Bb4 6. dxe5 Nxe4 7. Qc2 Nxc3 8. bxc3 Bc5 9. Bg5 f6 10. Bd3 fxg5 11. Bg6+ hxg6 12. Nh4 gxh4 13. Qxg6+ Kf8 14. O-O-O Nxe5 15. Qe4 Ba3+ 16. Kc2 Nf7 17. Rd3 Bc5 18. Rf3 d6 19. Qf4 Be6 20. Re1 g5 21. Qe4 Rh6 22. Qxb7 Bg4 23. Kc1 Bxf3 24. gxf3 Ne5 25. Rxe5 dxe5 26. f4 Ba3+ 27. Qb2 Bxb2+ 28. Kc2 exf4 29. Kxb2 Qd2+ 30. Kb1 Rb8+ 31. Ka1 Qxc3# 0-1
+1. e4 Nc6 2. Nc3 a5 3. d4 Nf6 4. d5 Ne5 5. Nf3 Nxf3+ 6. gxf3 e6 7. Qe2 Bb4 8. Rg1 g6 9. Bd2 O-O 10. O-O-O exd5 11. e5 Re8 12. Bg5 Bxc3 13. f4 Bxe5 14. fxe5 Ra6 15. Qe3 Rb6 16. Rd4 h6 17. Rh4 hxg5 18. Bh3 gxh4 19. Bf5 Kh8 20. Rxg6 fxg6 21. Bxg6 Ng4 22. Bxe8 Nxe3 23. Bh5 Qg5 24. f4 Qxh5 25. a3 Qd1# 0-1
 
 [Event "LogicFish training match"]
 [Site "GitHub Actions"]
@@ -126,7 +126,7 @@
 [Black "Stockfish 2200"]
 [Result "1-0"]
 
-1. d4 d5 2. Nc3 Bf5 3. Nf3 e6 4. Bg5 f6 5. Bf4 Nc6 6. Nb5 Rc8 7. h4 h5 8. e3 Nb4 9. Rc1 Nxa2 10. Nxa7 Nxc1 11. Nxc8 Qxc8 12. Qxc1 Bd6 13. Bxd6 cxd6 14. c4 dxc4 15. Qxc4 Ne7 16. Qxc8+ Nxc8 17. Kd2 Kd8 18. b4 Ke7 19. Bd3 Nb6 20. Bxf5 exf5 21. Ra1 f4 22. exf4 Ke6 23. b5 d5 24. Kd3 Nc4 25. Ra7 b6 26. Rxg7 Kf5 27. Rd7 Ke6 28. Rc7 Rb8 29. Rh7 Ra8 30. Rxh5 Ra3+ 31. Ke2 Ra8 32. g4 Nd6 33. f5+ Kf7 34. Rh7+ Kg8 35. Rh6 Kg7 36. Rg6+ Kh8 37. Rxf6 Ne4 38. Rxb6 Kg7 39. Ra6 Rb8 40. b6 Kf6 41. Kf1 Nd6 42. b7 Ke7 43. f6+ Ke8 44. Ra8 Kd7 45. Rxb8 Kc6 46. Rd8 Nxb7 47. Ne5+ Kc7 48. Rd7+ Kc8 49. f7 Nd6 50. f8=Q+ Ne8 51. Qxe8# 1-0
+1. b3 e5 2. Nc3 Bb4 3. Nf3 Bxc3 4. dxc3 Nc6 5. Be3 Nf6 6. h4 d5 7. a4 Ne4 8. Qd3 Bf5 9. Qb5 a6 10. Qxb7 Ne7 11. Nxe5 Nd6 12. Qb4 a5 13. Qd4 Bxc2 14. Qg4 Ndf5 15. Bg5 f6 16. Bxf6 h5 17. Bxe7 Qxe7 18. Qg6+ Kf8 19. Qc6 Kg8 20. Qxa8+ Kh7 21. Qxh8+ Kxh8 22. Ng6+ Kg8 23. Nxe7+ Nxe7 24. b4 axb4 25. cxb4 d4 26. a5 c6 27. a6 Nd5 28. a7 Nc7 29. a8=R+ Nxa8 30. Rxa8+ Kh7 31. Rd8 Bb3 32. Rxd4 Ba4 33. e4 Bb5 34. Bxb5 g5 35. Bxc6 Kg6 36. Rd6+ Kg7 37. hxg5 Kf7 38. g6+ Kf8 39. Rd7 h4 40. Rxh4 Ke8 41. Rh8# 1-0
 
 [Event "LogicFish training match"]
 [Site "GitHub Actions"]
@@ -136,7 +136,7 @@
 [Black "LogicFish-Rust"]
 [Result "1-0"]
 
-1. d4 Nf6 2. e3 Nc6 3. c4 e5 4. dxe5 Nxe5 5. Be2 d5 6. Nc3 dxc4 7. Qxd8+ Kxd8 8. e4 Bb4 9. Bg5 Nd3+ 10. Bxd3 Bxc3+ 11. bxc3 cxd3 12. Bxf6+ gxf6 13. O-O-O f5 14. exf5 Bxf5 15. Ne2 c5 16. Ng3 Bd7 17. Rxd3 c4 18. Rd4 Rc8 19. f3 Rg8 20. Rhd1 Rc7 21. R1d2 b5 22. Nf5 f6 23. Ne3 Rb7 24. Nf5 Rc7 25. Ne3 Rb7 26. Kb2 h5 27. Nd5 Rg6 28. Nf4 Rg5 29. Ne6+ Ke7 30. Nxg5 fxg5 31. Re4+ Kf6 32. g4 hxg4 33. fxg4 a5 34. Rd5 a4 35. Ka3 Be6 36. Rd2 Rd7 37. Rf2+ Ke7 38. Rb2 Rd5 39. h3 Kd6 40. Kb4 Rd3 41. Rd4+ Rxd4 42. cxd4 Bd7 43. Re2 Kd5 44. Kc3 Kd6 45. Re5 Bc6 46. Rxg5 Bd7 47. Re5 Kc6 48. g5 Bxh3 49. Rc5+ Kb6 50. Re5 Bf1 51. Re6+ Ka5 52. a3 Bd3 53. Re7 Bb1 54. Rf7 Bd3 55. Rb7 Ka6 56. Re7 Ka5 57. Rb7 Ka6 58. Rb8 Ka5 59. d5 Bh7 60. Kd4 Ka6 61. Kc3 Ka5 62. d6 Bf5 63. g6 Ka6 64. d7 Bxd7 65. Rf8 Ka5 66. Rf6 Bf5 67. Rxf5 Kb6 68. g7 Kb7 69. g8=Q b4+ 70. axb4 Kb6 71. Rf7 Kb5 72. Rf6 a3 73. Qxc4+ Ka4 74. Qa6# 1-0
+1. e3 Nc6 2. d4 Nf6 3. Nf3 h5 4. Nc3 d5 5. Ne5 a5 6. Bb5 Qd6 7. Ba4 h4 8. h3 Be6 9. Nb5 Qd8 10. e4 dxe4 11. O-O Nd7 12. Qe1 Ncxe5 13. Bf4 c6 14. dxe5 cxb5 15. Bxb5 Bf5 16. Rd1 Qb6 17. Rd5 Be6 18. Be3 Qc7 19. Rc5 Qd8 20. Qd2 f6 21. Rd5 Bxd5 22. Qxd5 fxe5 23. Rd1 Rb8 24. Qe6 Qc7 25. Qg6+ Kd8 26. Bb6 Qxb6 27. Rxd7+ Kc8 28. Qxb6 a4 29. Qc5# 1-0
 
 [Event "LogicFish training match"]
 [Site "GitHub Actions"]
@@ -146,7 +146,7 @@
 [Black "Stockfish 2200"]
 [Result "0-1"]
 
-1. e3 Nf6 2. Nc3 e5 3. Nf3 e4 4. Ne5 d6 5. Nc4 a6 6. a4 Nc6 7. d4 d5 8. Nd2 h5 9. f3 exf3 10. gxf3 Be6 11. h4 Bd6 12. Be2 Qd7 13. f4 Bg4 14. O-O Bh3 15. Re1 Be7 16. b3 Bb4 17. Bb2 Rh6 18. Kh1 Bf5 19. Rb1 O-O-O 20. Rg1 Ng4 21. Qc1 Rg6 22. Nf3 Qe7 23. Nd1 Be4 24. Rg2 Bxf3 25. Bf1 Na7 26. Kg1 Be4 27. Bd3 Qxh4 28. Bc3 Bxc3 29. Nxc3 Bxg2 30. Bf5+ Kb8 31. Bxg4 Bh3 32. Qd2 Ka8 33. b4 Qxg4+ 34. Kh1 Qf3+ 35. Kh2 Bf5 36. Nxd5 Qh3# 0-1
+1. b3 a6 2. Nc3 e5 3. Nf3 Qf6 4. Nd5 Qd6 5. e4 Nc6 6. Ba3 Qxa3 7. Nxc7+ Kd8 8. Nxa8 Bc5 9. Bc4 f6 10. Bxg8 Rxg8 11. c3 Ba7 12. h4 b5 13. d4 Bb7 14. dxe5 Nxe5 15. Nxe5 fxe5 16. Qh5 Bxe4 17. Qg5+ Qe7 18. Qxe7+ Kxe7 19. Nc7 Bb7 20. Rd1 Rc8 21. Nd5+ Ke6 22. Ne3 Rxc3 23. Kd2 Rc8 24. f3 Bc5 25. Nc2 b4 26. Ne1 Bd4 27. Nc2 Bb2 28. h5 Bc3+ 29. Ke2 d5 30. a3 bxa3 31. Nxa3 Bb2 32. Nb1 a5 33. h6 g5 34. Nd2 Rc3 35. Rh5 Ba6+ 36. Kf2 Rc2 37. Rxg5 Bc3 38. Ke1 e4 39. fxe4 dxe4 40. Rg3 Bb4 41. Re3 Bd3 42. g4 Kf6 43. Rh3 Kg5 44. Rg3 Bc3 45. Re3 Kf4 46. Rh3 Kxg4 47. Re3 Kf4 48. Rh3 Kg4 49. Re3 Kh4 50. Re2 Bxe2 51. Kxe2 Rxd2+ 52. Rxd2 Bxd2 53. Kxd2 Kg4 54. Kd1 Kf3 55. Kc1 e3 56. b4 axb4 57. Kd1 e2+ 58. Ke1 b3 59. Kd2 Kf4 60. Kxe2 Kg5 61. Kd3 Kg6 62. Kc3 Kxh6 63. Kxb3 Kh5 64. Kb4 h6 65. Kb5 Kg4 66. Kc6 Kg5 67. Kb7 Kg4 68. Kc6 Kg3 69. Kb7 Kf3 70. Kc6 h5 71. Kb7 Ke3 72. Kc6 Ke2 73. Kb7 Kf3 74. Kc6 h4 75. Kb7 Kg3 76. Kc6 h3 77. Kb7 h2 78. Kc6 Kg4 79. Kb7 Kg3 80. Kc6 Kh3 81. Kb7 Kh4 82. Kc6 Kh5 83. Kb7 Kg4 84. Kc8 Kf4 85. Kc7 Ke5 86. Kc8 Ke6 87. Kc7 Kf6 88. Kc8 Ke7 89. Kc7 Ke6 90. Kc8 Kf6 91. Kc7 Kg5 92. Kc8 Kf6 93. Kc7 Kg5 94. Kc8 Kg6 95. Kc7 Kf5 96. Kc8 Kf4 97. Kc7 Kf3 98. Kc8 Kg3 99. Kc7 Kf4 100. Kc8 Ke5 101. Kc7 Kd5 102. Kc8 Kd6 103. Kb8 Kc6 104. Kc8 h1=R 105. Kb8 Ra1 106. Kc8 Ra8# 0-1
 
 [Event "LogicFish training match"]
 [Site "GitHub Actions"]
@@ -156,7 +156,7 @@
 [Black "LogicFish-Rust"]
 [Result "1-0"]
 
-1. e3 a5 2. d4 Nf6 3. a3 Nc6 4. d5 Ne5 5. Nc3 d6 6. f4 Bg4 7. Nge2 Ned7 8. e4 Nc5 9. Qd4 h5 10. Bd2 e6 11. O-O-O exd5 12. Nxd5 Nfxe4 13. Re1 c6 14. Ng3 cxd5 15. Bb5+ Bd7 16. Qxd5 f5 17. Qxf5 Bxb5 18. Nxe4 Be7 19. Qg6+ Kf8 20. Bc3 Rg8 21. Ng5 Bxg5 22. fxg5 Qd7 23. Rhf1+ Bxf1 24. Rxf1+ Ke7 25. Qf7+ Kd8 26. Qxg8+ Kc7 27. Qxa8 a4 28. Qa5+ Kc6 29. Re1 Qf5 30. Qd8 g6 31. Ba5 Qd7 32. Qa8 h4 33. Qa7 Kd5 34. Qa8 Kc6 35. Qa7 Kd5 36. Qb6 Qc6 37. Qxc6+ Kxc6 38. Bb4 Kd7 39. Ba5 d5 40. b3 axb3 41. Bb6 Ne4 42. Rd1 Nc3 43. Re1 b2+ 44. Kxb2 Na4+ 45. Kc1 Nxb6 46. Rf1 Nc4 47. Rf6 Ne5 48. Rf4 b5 49. a4 bxa4 50. Kb1 a3 51. Rxh4 Ke6 52. Rd4 Nc4 53. Rf4 Ke5 54. Rf2 Ne3 55. c3 Ke4 56. Rf6 Kd3 57. Rxg6 Kxc3 58. Ka2 Nc4 59. Re6 d4 60. g6 d3 61. g7 d2 62. g8=Q d1=Q 63. Qg3+ Kb4 64. Qe1+ Qxe1 65. Rxe1 Nd6 66. h4 Nb5 67. Re8 Nc3+ 68. Ka1 Kc5 69. Rc8+ Kd4 70. Rxc3 Kxc3 71. h5 Kd4 72. g4 Ke5 73. g5 Ke6 74. g6 Kf6 75. Ka2 Kg7 76. Kxa3 Kh6 77. Kb4 Kg7 78. Kb5 Kh8 79. Kc5 Kg8 80. Kd5 Kg7 81. Ke4 Kh8 82. h6 Kg8 83. Kf5 Kh8 84. Kg4 Kg8 85. Kh5 Kh8 86. Kg5 Kg8 87. Kf4 Kh8 88. Ke5 Kg8 89. Kf5 Kh8 90. Kf4 Kg8 91. Ke5 Kh8 92. h7 Kg7 93. Kf5 Kh8 94. Ke4 Kg7 95. Kf4 Kh8 96. Ke3 Kg7 97. Kf4 Kh8 98. Kg5 Kg7 99. Kf5 Kh8 100. Kg4 Kg7 101. Kh5 Kh8 102. Kg5 Kg7 103. Kh5 Kh8 104. Kg4 Kg7 105. Kg5 Kh8 106. Kf4 Kg7 107. Kg5 Kh8 108. Kf5 Kg7 109. Kg4 Kh8 110. Kf4 Kg7 111. Ke3 Kh8 112. Kd4 Kg7 113. Ke4 Kh8 114. Kf5 Kg7 115. Ke4 Kh8 116. Kd5 Kg7 117. Ke5 Kh8 118. Kd5 Kg7 119. Ke5 Kh8 120. Kd6 Kg7 121. Kd5 Kh8 122. Kd6 Kg7 123. Ke7 Kh8 124. Kd7 Kg7 125. Ke6 Kh8 126. Kd7 Kg7 127. Ke7 Kh8 128. Kd8 Kg7 129. Kc8 Kh8 130. Kc7 Kg7 131. Kd8 Kh8 132. Kc7 Kg7 133. Kd6 Kh8 134. Kc6 Kg7 135. Kd7 Kh8 136. Kc6 Kg7 137. Kd7 Kh8 138. Ke7 Kg7 139. Kd8 Kh8 140. Ke7 Kg7 141. h8=Q+ Kxh8 142. Kf6 Kg8 143. g7 Kh7 144. Kf7 Kh6 145. g8=Q Kh5 146. Kf6 Kh4 147. Qg2 Kh5 148. Qg5# 1-0
+1. d4 Nc6 2. d5 Nb4 3. e4 e5 4. Be3 Nf6 5. a3 Na6 6. Qf3 h5 7. Nc3 b6 8. Bb5 Ng4 9. Bd2 Bc5 10. h3 Nxf2 11. Rh2 Nd1 12. Rxd1 Bxg1 13. Rh1 Bc5 14. h4 Kf8 15. b4 Bd6 16. Bc4 Bb7 17. Qd3 Qc8 18. Qf3 f6 19. Rg1 c6 20. Bxa6 Bxa6 21. g4 cxd5 22. g5 dxe4 23. Nxe4 Bb7 24. gxf6 g6 25. Qd3 Bc7 26. Nd6 e4 27. Qd4 Qb8 28. f7 Rh7 29. Rxg6 Bxd6 30. Bh6+ Kxf7 31. Qf6+ Ke8 32. Rg8+ Bf8 33. Qxf8# 1-0
 
 [Event "LogicFish training match"]
 [Site "GitHub Actions"]
@@ -164,9 +164,9 @@
 [Round "17"]
 [White "LogicFish-Rust"]
 [Black "Stockfish 2200"]
-[Result "1-0"]
+[Result "0-1"]
 
-1. e3 Nf6 2. Nc3 e6 3. Nf3 c5 4. h4 Be7 5. Bd3 a6 6. Ne5 Qc7 7. f4 d5 8. a4 Nc6 9. Nxc6 bxc6 10. b3 h5 11. g3 Rb8 12. Qe2 e5 13. Bxa6 Bg4 14. Qg2 c4 15. bxc4 exf4 16. cxd5 fxe3 17. dxc6 Bc5 18. Bd3 O-O 19. dxe3 Bb4 20. Bb2 Bd7 21. Bb5 Rb6 22. cxd7 Bxc3+ 23. Bxc3 Qxc3+ 24. Kf2 Ng4+ 25. Kf1 Rf6+ 26. Qf3 Qxe3 27. Qxf6 gxf6 28. Kg2 Rd8 29. Raf1 Qe4+ 30. Kh3 Kg7 31. Re1 Qxc2 32. Re2 Qc5 33. Re8 Qc2 34. Rxd8 Qa2 35. Rg8+ Kh7 36. d8=Q Nf2+ 37. Kh2 Nxh1+ 38. Kxh1 Qb1+ 39. Kg2 Qc2+ 40. Kf3 Qf5+ 41. Kg2 Qe4+ 42. Kg1 Qe3+ 43. Kh1 Qf3+ 44. Kg1 f5 45. Rh8+ Kg7 46. Qf8+ Kf6 47. Qd6+ Kg7 48. Qh6# 1-0
+1. b3 Nc6 2. Nc3 Nf6 3. Nf3 e5 4. a3 d5 5. d4 Ne4 6. Nxe4 dxe4 7. Nxe5 Qxd4 8. Nxc6 Qxd1+ 9. Kxd1 bxc6 10. Be3 g6 11. Bd4 Rg8 12. c4 e3 13. Bxe3 a5 14. Bd4 c5 15. Bf6 g5 16. h4 g4 17. e4 g3 18. fxg3 a4 19. bxa4 Rxg3 20. Kd2 Bg4 21. Be5 O-O-O+ 22. Kc2 Re3 23. Bf6 Rd7 24. e5 Bh6 25. Bg5 Bxg5 26. hxg5 Bf5+ 27. Kb2 Rd2+ 28. Kc1 Rf2 29. Be2 Rfxe2 30. a5 Rxg2 31. a6 Rc3+ 32. Kd1 Kb8 33. a4 Ka7 34. g6 Bxg6 35. Rc1 Re3 36. a5 Rd3+ 37. Ke1 Re3+ 38. Kf1 Rb2 39. Rd1 Bd3+ 40. Rxd3 Rxd3 41. Ke1 Ra3 42. Rxh7 Kxa6 43. Rh6+ Kxa5 44. Rd6 cxd6 45. exd6 f5 46. Kd1 Rg2 47. Ke1 Rh2 48. Kd1 Kb4 49. Ke1 f4 50. Kd1 Kxc4 51. Ke1 Rb2 52. Kd1 Rh2 53. Ke1 Ra1# 0-1
 
 [Event "LogicFish training match"]
 [Site "GitHub Actions"]
@@ -176,7 +176,7 @@
 [Black "LogicFish-Rust"]
 [Result "1-0"]
 
-1. e4 Nf6 2. e5 Nc6 3. exf6 exf6 4. Nf3 Qe7+ 5. Be2 Ne5 6. Nxe5 fxe5 7. O-O c6 8. c4 d5 9. Na3 f5 10. d4 exd4 11. Re1 Qf6 12. Bh5+ Kd8 13. Re8+ Kd7 14. cxd5 g6 15. Re6 Qh4 16. Be2 cxd5 17. g3 Qd8 18. Re5 Bxa3 19. bxa3 Kd6 20. Qxd4 Be6 21. Bf4 Qc8 22. Rxf5+ Ke7 23. Qg7+ Ke8 24. Bg5 Qd7 25. Bb5 gxf5 26. Re1 Qxb5 27. Rxe6# 1-0
+1. c3 Nc6 2. Nf3 Nf6 3. d4 h5 4. d5 Nb8 5. Bg5 Na6 6. e3 Nc5 7. Bc4 e6 8. dxe6 Nxe6 9. Bh4 c6 10. Be2 Rg8 11. Bg3 Ne4 12. Nd4 Nxg3 13. Nxe6 dxe6 14. hxg3 Qxd1+ 15. Kxd1 g6 16. Kc2 a5 17. a4 f5 18. Bd3 Bc5 19. Nd2 e5 20. Nf3 e4 21. Bc4 exf3 22. Bxg8 fxg2 23. Rh2 f4 24. Rxg2 Bh3 25. Rh2 Bf5+ 26. Kb3 fxe3 27. fxe3 Kd7 28. e4 Bxe4 29. Be6+ Kxe6 30. Re2 Kf5 31. Rf1+ Ke5 32. Rf4 Kd6 33. Rexe4 Rd8 34. Re2 Kc7 35. Re6 Rd6 36. Rff6 g5 37. Rf7+ Rd7 38. Rf5 Rd5 39. Rxd5 cxd5 40. Re5 Kd6 41. Rxg5 Bf2 42. Rxh5 Bxg3 43. Rh6+ Kc5 44. Rg6 Be5 45. Rg5 Kd6 46. Kc2 b6 47. Rh5 d4 48. c4 Ke6 49. Rh6+ Bf6 50. Rh7 Kd6 51. Rh6 Ke5 52. Kd3 Ke6 53. Ke4 Kf7 54. Rxf6+ Kxf6 55. Kxd4 Ke6 56. c5 Kd7 57. cxb6 Kc6 58. b7 Kc7 59. Kc4 Kxb7 60. Kb5 Kc8 61. Kxa5 Kb7 62. Kb5 Kc7 63. a5 Kb7 64. Kc5 Ka7 65. b3 Kb7 66. Kb5 Kc8 67. Kc4 Kc7 68. Kb5 Kb7 69. Kc4 Ka7 70. Kc5 Kb7 71. b4 Ka7 72. Kb5 Kb7 73. Kc5 Ka7 74. b5 Kb7 75. Kc4 Ka7 76. Kd3 Kb8 77. a6 Ka7 78. Kc4 Kb6 79. Kb4 Ka7 80. Kc4 Kb6 81. Kb4 Ka7 82. Ka5 Ka8 83. Kb6 Kb8 84. Kc6 Ka8 85. Kc5 Kb8 86. Kc6 Ka8 87. Kd5 Ka7 88. Kd4 Kb6 89. Kc4 Ka7 90. Kb4 Kb8 91. b6 Kc8 92. Kc4 Kb8 93. Kb4 Kc8 94. Kb5 Kb8 95. Ka4 Kc8 96. Kb5 Kb8 97. Kc6 Kc8 98. a7 Kd8 99. a8=Q+ Ke7 100. Qc8 Kf6 101. Qc7 Kf5 102. b7 Kg6 103. Qc8 Kg5 104. Qc7 Kg4 105. Kd7 Kf3 106. Kc6 Ke2 107. Qg3 Kf1 108. Qh2 Ke1 109. b8=Q Kd1 110. Qbb2 Ke1 111. Qbe2# 1-0
 
 [Event "LogicFish training match"]
 [Site "GitHub Actions"]
@@ -186,7 +186,7 @@
 [Black "Stockfish 2200"]
 [Result "0-1"]
 
-1. e3 Nf6 2. Nc3 a6 3. Nf3 h6 4. h4 b5 5. b4 d6 6. Nd4 Bb7 7. a4 c5 8. bxc5 e5 9. Nf3 b4 10. Rb1 dxc5 11. Nxe5 Bd6 12. Nc4 O-O 13. Nxd6 Qxd6 14. d4 Qc7 15. Ne2 a5 16. Bd2 Nc6 17. dxc5 Rad8 18. Nf4 Ne5 19. Nd3 Nc4 20. Qe2 Ne4 21. Bc1 Qc8 22. Qh5 Nc3 23. Rb3 Qc6 24. Nxb4 Qg6 25. Be2 Qxh5 26. Bxh5 axb4 27. Rxb4 Bd5 28. Bf3 Bxf3 29. O-O Be2 30. Re1 Nd5 31. Rb5 Bg4 32. e4 Nc3 33. Rb4 Be6 34. f4 Na2 35. Rb7 Bc8 36. Rb1 Ba6 37. Rb3 Nxc1 38. Rxc1 h5 39. Rd3 Rde8 40. Re1 Re6 41. Rd5 Rc8 42. Rxh5 Na3 43. Rd5 Bc4 44. Rd2 Ba6 45. f5 Re7 46. Rd6 Bb7 47. f6 Re5 48. fxg7 Kxg7 49. Rd7 Bc6 50. Ra7 Ra8 51. Rxa8 Bxa8 52. g4 Re6 53. c3 Nc4 54. h5 Nd2 55. Ra1 Nf3+ 56. Kf2 Nd2 57. Ke1 Nxe4 58. Kf1 Nd2+ 59. Kg1 Nb3 60. Rd1 Bc6 61. g5 Na5 62. h6+ Kg8 63. Kf2 Nc4 64. Rd8+ Kh7 65. Rd4 Na5 66. Rf4 Kg8 67. Rh4 Be4 68. Ke3 Bh7+ 69. Kd4 Bf5 70. Kd5 Bc2 71. Rb4 Kh8 72. Rf4 Kg8 73. Rh4 Rg6 74. h7+ Kh8 75. Rg4 Kxh7 76. c4 Bb3 77. Kd4 Bxa4 78. Kc3 Kg7 79. Rg2 Be8 80. Rg3 Nc6 81. Re3 Bd7 82. Rg3 Ne5 83. Kd4 Re6 84. Rh3 Ba4 85. Re3 Nxc4 86. Rxe6 fxe6 87. Kxc4 Kg6 88. Kd4 Kf5 89. g6 Kxg6 90. Ke5 Kf7 91. Kd6 Bb5 92. c6 Bxc6 93. Kxc6 Kf6 94. Kc5 Ke5 95. Kc4 Kf4 96. Kd4 e5+ 97. Kd3 Kf3 98. Kd2 e4 99. Ke1 Ke3 100. Kf1 Kd3 101. Ke1 Ke3 102. Kf1 Kd2 103. Kg2 e3 104. Kg3 Kc3 105. Kg2 Kd2 106. Kg3 Kd3 107. Kg2 Ke2 108. Kg3 Ke1 109. Kg2 Kd1 110. Kg3 Kd2 111. Kg4 e2 112. Kg5 Kd3 113. Kh6 Ke4 114. Kh7 Kd5 115. Kh8 Kc5 116. Kg8 Kc6 117. Kh8 Kd5 118. Kh7 Kd6 119. Kh8 Kd7 120. Kg8 Kd6 121. Kf7 Kd5 122. Kf6 Ke4 123. Kf7 Kd4 124. Kg8 Kc5 125. Kh8 Kd5 126. Kh7 Ke4 127. Kh8 Kf5 128. Kg7 Kg5 129. Kh7 Kf6 130. Kh8 e1=R 131. Kg8 Rh1 132. Kf8 Rh8# 0-1
+1. b3 e5 2. Nc3 Nc6 3. Nf3 d5 4. e4 dxe4 5. Nxe4 f5 6. Nc3 Bd7 7. Qe2 Qe7 8. Nd5 Qd6 9. c4 e4 10. d3 O-O-O 11. dxe4 fxe4 12. Ng5 Qg6 13. Nxe4 Bf5 14. f3 Bxe4 15. fxe4 Nf6 16. Bf4 Nxd5 17. cxd5 Bb4+ 18. Kf2 Bc5+ 19. Ke1 Rhe8 20. dxc6 Qf6 21. cxb7+ Kb8 22. Bxc7+ Kxc7 23. Rc1 Qd4 24. b8=R Kxb8 25. Rxc5 Rxe4 26. Rb5+ Kc8 27. Rc5+ Kb8 28. Rb5+ Ka8 29. h4 Qd2+ 30. Kf2 Rxe2+ 31. Bxe2 Re8 32. Kg3 Rxe2 33. Rg5 Qe3+ 34. Kh2 Qd4 35. Kh3 Re8 36. Rf5 h5 37. Rhf1 Qg4+ 38. Kh2 Qd4 39. Rxh5 Re4 40. Rf8+ Kb7 41. Kh3 Re1 42. Rf7+ Ka6 43. Rf3 Re4 44. a4 Qd1 45. Kh2 Qd6+ 46. Kh3 Qd7+ 47. Kh2 Qd6+ 48. Kh3 Qd7+ 49. Kh2 Qd4 50. Kh3 Qd1 51. Kh2 Qd8 52. Kh3 Qd4 53. Rg3 Qd7+ 54. Kh2 Qd6 55. Kh3 Qe6+ 56. Kh2 Qd6 57. Kh3 Re1 58. Kh2 Qf4 59. Rh7 Re3 60. Rxg7 Qxh4+ 61. Rh3 Rxh3+ 62. gxh3 Qf4+ 63. Rg3 Qf2+ 64. Rg2 Qe3 65. Rg3 Qe2+ 66. Kh1 Ka5 67. Rg5+ Kb4 68. Rb5+ Ka3 69. Kg1 Qf3 70. h4 Qe4 71. Kf1 Qxh4 72. Kg2 Qg4+ 73. Kf2 Qf4+ 74. Kg2 Qg4+ 75. Kf2 a6 76. Ra5 Qf4+ 77. Ke2 Kxb3 78. Rxa6 Qc7 79. Kd1 Qc2+ 80. Ke1 Qc5 81. Re6 Qg1+ 82. Kd2 Qh2+ 83. Re2 Qf4+ 84. Ke1 Kc3 85. a5 Qh4+ 86. Kf1 Kd3 87. Rg2 Ke3 88. Kg1 Qf4 89. a6 Qd4 90. Kh2 Qh4+ 91. Kg1 Qa4 92. Kh2 Qf4+ 93. Kg1 Qd4 94. Kh2 Qe5+ 95. Kh1 Qh8+ 96. Kg1 Qa1+ 97. Kh2 Qe5+ 98. Kh1 Qa1+ 99. Kh2 Kf3 100. Rg3+ Kf2 101. Rg2+ Ke3 102. Rg3+ Kf2 103. Rg2+ Kf3 104. Rg3+ Ke2 105. Rg2+ Ke3 106. Rg3+ Ke2 107. Rg2+ Kd3 108. Rg6 Ke4 109. Kg2 Kf4 110. Rb6 Qa2+ 111. Kf1 Ke3 112. Kg1 Qf7 113. Kh1 Qg7 114. Rc6 Kf3 115. Rc3+ Qxc3 116. Kg1 Qd4+ 117. Kh1 Kg3 118. a7 Qh8+ 119. Kg1 Qd4+ 120. Kh1 Qh8+ 121. Kg1 Qa1# 0-1
 
 [Event "LogicFish training match"]
 [Site "GitHub Actions"]
@@ -194,107 +194,7 @@
 [Round "20"]
 [White "Stockfish 2200"]
 [Black "LogicFish-Rust"]
-[Result "1/2-1/2"]
-
-1. d4 Nf6 2. Nf3 a5 3. c4 d6 4. h3 h5 5. e4 Nxe4 6. Bd3 Bf5 7. Qc2 d5 8. Nc3 Nxc3 9. bxc3 Bxd3 10. Qxd3 Nc6 11. cxd5 Qxd5 12. Rb1 O-O-O 13. O-O Qxa2 14. Qb5 Nb4 15. Bf4 Rd5 16. Qe8+ Rd8 17. Qb5 Rd5 18. Qe8+ Rd8 19. Qb5 Rd5 20. Qe8+ Rd8 21. Qb5 Rd5 22. Qe8+ Rd8 23. Qb5 1/2-1/2
-
-[Event "LogicFish training match"]
-[Site "GitHub Actions"]
-[Date "????.??.??"]
-[Round "21"]
-[White "LogicFish-Rust"]
-[Black "Stockfish 2200"]
-[Result "0-1"]
-
-1. e3 e6 2. Nc3 Nc6 3. Nf3 Be7 4. h4 d5 5. Bb5 Qd6 6. g4 e5 7. Bxc6+ bxc6 8. g5 h6 9. Rg1 e4 10. Nd4 Qh2 11. Kf1 hxg5 12. hxg5 Bd6 13. Nxc6 Kf8 14. Nxd5 Bd7 15. Nd4 Bh3+ 16. Ke2 c5 17. Nb5 Bg2 18. Rxg2 Qh5+ 19. Ke1 Qh1+ 20. Ke2 Qh5+ 21. Ke1 Qh1+ 22. Ke2 Qxg2 23. d4 Rh2 24. Qf1 Qf3+ 25. Ke1 Rxf2 26. Qc4 Bg3 27. Qxc5+ Ne7 28. Qxe7+ Kg8 29. Qxf7+ Kxf7 30. g6+ Kf8 31. Nxa7 Qe2# 0-1
-
-[Event "LogicFish training match"]
-[Site "GitHub Actions"]
-[Date "????.??.??"]
-[Round "22"]
-[White "Stockfish 2200"]
-[Black "LogicFish-Rust"]
 [Result "1-0"]
 
-1. e4 Nf6 2. e5 Nc6 3. exf6 exf6 4. a3 Bd6 5. d4 Qe7+ 6. Be3 Bf4 7. Qe2 Bxe3 8. Qxe3 Nxd4 9. Qxe7+ Kxe7 10. Kd2 a5 11. Nf3 Nxf3+ 12. gxf3 d5 13. Nc3 Rd8 14. f4 d4 15. Ne4 f5 16. Nc5 b6 17. Re1+ Be6 18. Nxe6 fxe6 19. Rg1 g6 20. Bc4 Rd6 21. Re5 Rc8 22. h3 Kd7 23. Ke2 c5 24. h4 Rb8 25. a4 Ra8 26. Re1 Rc8 27. Kd3 Rcc6 28. R5e2 Ke7 29. Bb5 Rc7 30. f3 h5 31. Bc4 Rcc6 32. Rg2 Kf6 33. Reg1 Ke7 34. Rxg6 Rc8 35. Rg7+ Kd8 36. b3 Rcc6 37. Bb5 Rc8 38. Rf7 c4+ 39. bxc4 Rd7 40. Rxd7+ Ke8 41. Rg8# 1-0
-
-[Event "LogicFish training match"]
-[Site "GitHub Actions"]
-[Date "????.??.??"]
-[Round "23"]
-[White "LogicFish-Rust"]
-[Black "Stockfish 2200"]
-[Result "0-1"]
-
-1. e3 e6 2. Bd3 Nc6 3. Nc3 d5 4. Nf3 a6 5. h4 e5 6. e4 d4 7. Ne2 Bc5 8. a3 h6 9. b4 Bd6 10. c3 Bg4 11. Bb2 Qf6 12. cxd4 exd4 13. Bxd4 Nxd4 14. Nexd4 Be5 15. Qa4+ Kf8 16. Nxe5 Qxe5 17. b5 Rd8 18. bxa6 bxa6 19. Rb1 Qxd4 20. Qxd4 Rxd4 21. Bc2 Be6 22. d3 g6 23. h5 Ne7 24. hxg6 Nxg6 25. Rb7 c6 26. Rb6 c5 27. Rxa6 Kg7 28. g3 c4 29. Ra4 Rb8 30. dxc4 Rbd8 31. c5 Rd2 32. Ra8 Ne5 33. Rxd8 Rxd8 34. f4 Nd3+ 35. Bxd3 Rxd3 36. a4 Re3+ 37. Kd2 Rxe4 38. a5 Rd4+ 39. Ke3 Rc4 40. Rb1 Bc8 41. Rb5 h5 42. Kd3 Rc1 43. Kd2 Rc4 44. Kd3 Rc1 45. Kd2 Rg1 46. c6 Ba6 47. Rg5+ Kf6 48. c7 Ke7 49. Rxh5 Rg2+ 50. Ke1 Rc2 51. Rh6 Bc8 52. Rh7 Rc1+ 53. Kd2 Rxc7 54. Rh6 Ra7 55. Rh5 Rb7 56. Rc5 Bh3 57. a6 Ra7 58. Rc6 Bd7 59. Rb6 Bc8 60. f5 Rxa6 61. f6+ Kd7 62. Rxa6 Bxa6 63. g4 Ke6 64. Ke3 Kxf6 65. Kf3 Bc8 66. Kf4 Bd7 67. g5+ Kg6 68. Ke5 Bg4 69. Kf4 Be6 70. Ke4 Kxg5 71. Ke5 Bg4 72. Ke4 Bc8 73. Ke5 f6+ 74. Kd6 f5 75. Kc7 Ba6 76. Kc6 Be2 77. Kd5 Kg4 78. Kd4 f4 79. Kc3 Bb5 80. Kd2 Ba6 81. Ke1 Bf1 82. Kxf1 Kg3 83. Ke1 Kf3 84. Kd2 Kg3 85. Kd3 f3 86. Kc4 Kh3 87. Kb4 f2 88. Ka3 Kg2 89. Kb2 Kh3 90. Kb3 Kg4 91. Ka2 Kh5 92. Ka3 Kh4 93. Ka2 Kg5 94. Ka3 Kf5 95. Ka4 Ke4 96. Ka5 Kf3 97. Kb6 Ke4 98. Kb7 Ke3 99. Kb6 Ke4 100. Kb7 Kf4 101. Kb8 Ke5 102. Ka8 Kd5 103. Ka7 Ke6 104. Ka8 Ke5 105. Ka7 Kf4 106. Ka8 Ke5 107. Ka7 Ke6 108. Ka8 Kd5 109. Kb8 Kc6 110. Ka8 Kc7 111. Ka7 f1=Q 112. Ka8 Qa1# 0-1
-
-[Event "LogicFish training match"]
-[Site "GitHub Actions"]
-[Date "????.??.??"]
-[Round "24"]
-[White "Stockfish 2200"]
-[Black "LogicFish-Rust"]
-[Result "1-0"]
-
-1. Nf3 d5 2. d4 Nc6 3. a3 Nf6 4. h3 h5 5. Qd3 g6 6. Bf4 Bf5 7. Qc3 Ne4 8. Qb3 Bg7 9. Nc3 Nxd4 10. Nxd4 Bxd4 11. Qa4+ c6 12. Qxd4 O-O 13. Nxe4 Bxe4 14. f3 Bxc2 15. Bh6 f6 16. Rc1 Bf5 17. g4 e5 18. Qc5 hxg4 19. hxg4 Be6 20. Bxf8 Qxf8 21. Qxf8+ Rxf8 22. e3 e4 23. fxe4 dxe4 24. Bc4 Re8 25. O-O Kf7 26. Bxe6+ Kxe6 27. Rcd1 a5 28. Rd4 Ke5 29. Ra4 b6 30. Rc4 c5 31. Rcc1 Rd8 32. Rfd1 Rd3 33. g5 Rxd1+ 34. Rxd1 fxg5 35. Kf2 b5 36. b3 c4 37. bxc4 bxc4 38. Rb1 Ke6 39. Rc1 c3 40. Rxc3 Kd5 41. Rc7 a4 42. Kg2 g4 43. Rc1 Ke5 44. Rc7 Kd6 45. Rc2 Ke5 46. Rc5+ Ke6 47. Kg3 Kd6 48. Rc8 Ke5 49. Kf2 g5 50. Rc4 Kd5 51. Rc1 Ke5 52. Rc6 Kd5 53. Rc8 Kd6 54. Rc2 Ke7 55. Rc4 Kf6 56. Kg3 Kf5 57. Kg2 g3 58. Rc6 Kg4 59. Rc1 Kh4 60. Rf1 Kg4 61. Rf7 Kh4 62. Rf8 Kg4 63. Rc8 Kh4 64. Rc3 Kg4 65. Rc1 Kh4 66. Rc8 Kg4 67. Rc5 Kh4 68. Rc2 Kg4 69. Ra2 Kh4 70. Ra1 Kg4 71. Rb1 Kh4 72. Rf1 Kg4 73. Rf6 Kh4 74. Re6 Kg4 75. Re7 Kf5 76. Rb7 Kg4 77. Rb1 Kh4 78. Rb5 Kg4 79. Rb8 Kh4 80. Rf8 Kg4 81. Rg8 Kh4 82. Rd8 Kg4 83. Rb8 Kh4 84. Rb4 Kg4 85. Rd4 Kf5 86. Rc4 Ke5 87. Rc8 Kf5 88. Rc4 Ke5 89. Kxg3 Kd5 90. Rxa4 Ke6 91. Rxe4+ Kf5 92. Rc4 Ke6 93. e4 Kd6 94. Ra4 Ke5 95. Kg4 Ke6 96. Ra5 Kf7 97. Rf5+ Ke8 98. Rd5 Kf8 99. Ra5 Ke7 100. Rf5 Ke6 101. Rc5 Kd6 102. a4 Kxc5 103. Kxg5 Kb4 104. a5 Kxa5 105. e5 Kb6 106. Kf6 Kb5 107. e6 Ka5 108. Ke5 Kb6 109. e7 Ka7 110. Ke4 Ka6 111. Kf4 Ka5 112. Ke4 Kb6 113. Kf5 Ka7 114. Ke4 Ka6 115. Kf5 Ka5 116. Ke6 Kb6 117. Kd5 Ka7 118. Ke6 Ka6 119. Kf7 Ka5 120. Kg6 Kb6 121. Kf5 Ka7 122. Kg6 Ka6 123. Kh6 Kb6 124. Kg5 Ka7 125. Kf6 Ka6 126. Ke6 Ka5 127. Ke5 Kb6 128. Kd5 Ka7 129. Kc4 Ka6 130. Kc5 Ka7 131. Kc6 Ka6 132. e8=Q Ka5 133. Kc5 Ka6 134. Qe7 Ka5 135. Qf7 Ka6 136. Qg7 Ka5 137. Qa7# 1-0
-
-[Event "LogicFish training match"]
-[Site "GitHub Actions"]
-[Date "????.??.??"]
-[Round "25"]
-[White "LogicFish-Rust"]
-[Black "Stockfish 2200"]
-[Result "1/2-1/2"]
-
-1. e4 e6 2. Nf3 a6 3. Nc3 c5 4. d4 cxd4 5. Nxd4 b5 6. a4 b4 7. Nce2 Qc7 8. c3 h6 9. cxb4 Bb7 10. Bd2 Nc6 11. b5 axb5 12. Nxb5 Qd8 13. Qb1 Qb6 14. b4 Nf6 15. f4 Rc8 16. a5 Qxb5 17. Ng3 Qxb4 18. Bxb4 Bxb4+ 19. Kf2 Rb8 20. Bb5 O-O 21. a6 Bxa6 22. Rxa6 Rxb5 23. Kf1 Rbb8 24. Ne2 Bd2 25. Qd1 Rb2 26. e5 Ng4 27. Kg1 Be3+ 28. Kf1 Rd2 29. Qe1 h5 30. g3 Nf2 31. Qxd2 Bxd2 32. Kxf2 Rb8 33. h4 Rb2 34. Rha1 Bc3 35. Kf3 Bd4 36. R1a3 Bb6 37. Rd3 Na5 38. Rxd7 Nc4 39. Ra8+ Kh7 40. Rxf7 Rb3+ 41. Kg2 Rb2 42. Kf3 Nd2+ 43. Kg2 Kg6 44. Re7 Nc4 45. Kf3 Rb3+ 46. Kg2 Rb2 47. Kf3 Nd2+ 48. Kg2 Nc4 49. Kf3 Nd2+ 50. Kg2 Bc5 51. Rxe6+ Kh7 52. Ra4 Nb3 53. Kf3 Nd2+ 54. Kg2 Nb1 55. Kf3 Nd2+ 56. Kg2 Nb3 57. Kf3 Nd2+ 58. Kg2 Nb1 59. Kf3 Nd2+ 60. Kg2 1/2-1/2
-
-[Event "LogicFish training match"]
-[Site "GitHub Actions"]
-[Date "????.??.??"]
-[Round "26"]
-[White "Stockfish 2200"]
-[Black "LogicFish-Rust"]
-[Result "0-1"]
-
-1. d4 Nf6 2. c4 Nc6 3. d5 Ne5 4. Nf3 Nxc4 5. e4 b5 6. Nc3 c6 7. dxc6 dxc6 8. Bd3 Be6 9. O-O a5 10. a4 b4 11. b3 Nd6 12. Nb1 Ndxe4 13. Re1 Nc5 14. Bc4 Qxd1 15. Rxd1 Nxb3 16. Bxe6 Nxa1 17. Ba2 b3 18. Bxb3 Nxb3 19. Ne5 c5 20. Nc3 Nd4 21. Nb5 Nxb5 22. axb5 Rb8 23. Kf1 Rxb5 24. f3 Rg8 25. h4 a4 26. Bd2 Nd7 27. Ba5 Rxa5 28. Nxd7 a3 29. Rd5 a2 30. Kg1 a1=Q+ 31. Kh2 Ra4 32. h5 Rh4+ 33. Kg3 Qe1# 0-1
-
-[Event "LogicFish training match"]
-[Site "GitHub Actions"]
-[Date "????.??.??"]
-[Round "27"]
-[White "LogicFish-Rust"]
-[Black "Stockfish 2200"]
-[Result "0-1"]
-
-1. e4 e5 2. Nc3 Nf6 3. Nf3 Nc6 4. d4 Bb4 5. Bg5 h6 6. Bxf6 Bxc3+ 7. bxc3 Qxf6 8. Bb5 a6 9. Bxc6 Qxc6 10. Nxe5 Qxe4+ 11. Kf1 d6 12. Nd3 Be6 13. f3 Qg6 14. h4 Qf6 15. a4 O-O-O 16. h5 Rde8 17. Qd2 Bc4 18. Kg1 Re7 19. a5 Qf5 20. Rh3 Re6 21. g4 Qd5 22. Nf4 Qg5 23. Qc1 Re7 24. Kh1 Qb5 25. Qd2 Qg5 26. Ra4 d5 27. Rh2 Rhe8 28. Ra1 Re2 29. Rxe2 Rxe2 30. Qxe2 Bxe2 31. Nxe2 f5 32. Rg1 Qd2 33. Rg2 Qe1+ 34. Kh2 Qh4+ 35. Kg1 fxg4 36. fxg4 Qe7 37. Rf2 Qe6 38. Rg2 b6 39. axb6 Qxb6 40. Nf4 Qc6 41. Rg3 Qd6 42. Rf3 Qe7 43. Nxd5 Qe4 44. Rf8+ Kb7 45. Nf4 Qf3 46. d5 a5 47. Rf7 Kb8 48. Rf8+ Ka7 49. Rf7 Kb6 50. Kh2 Qf2+ 51. Kh1 a4 52. c4 Qf1+ 53. Kh2 Qf2+ 54. Kh3 Qe3+ 55. Kh2 a3 56. Ne6 Qe5+ 57. Kh3 Qc3+ 58. Kh2 Qe5+ 59. Kh3 Qb2 60. c5+ Ka6 61. Nxc7+ Kb7 62. c6+ Kb6 63. c4 Qc3+ 64. Kh2 a2 65. Na8+ Ka6 66. c7 Kb7 67. Rf1 Qd2+ 68. Kh1 Qd4 69. Kh2 Qb2+ 70. Kh3 Qb4 71. c8=R Qa3+ 72. Kg2 Kxc8 73. Nb6+ Kd8 74. d6 Qb2+ 75. Kh3 Qxb6 76. Rf8+ Kd7 77. Rf1 Qd4 78. c5 Qe3+ 79. Kh4 Kc6 80. Ra1 Qd2 81. Rxa2 Qxa2 82. g5 Qf2+ 83. Kh3 Qf1+ 84. Kh2 Qe2+ 85. Kg1 Qd1+ 86. Kf2 Qd2+ 87. Kf1 Qf4+ 88. Kg2 Qd2+ 89. Kf1 Qf4+ 90. Kg2 Qxg5+ 91. Kf3 Qd5+ 92. Kg4 Qg5+ 93. Kf3 Qd2 94. d7 Qd5+ 95. Ke2 Qe5+ 96. Kd3 Kxd7 97. Kc4 Qe3 98. Kb5 Kc7 99. Ka6 Qe2+ 100. Ka5 Kc6 101. Kb4 Qd3 102. Ka4 Kxc5 103. Ka5 Qe4 104. Ka6 Qa8# 0-1
-
-[Event "LogicFish training match"]
-[Site "GitHub Actions"]
-[Date "????.??.??"]
-[Round "28"]
-[White "Stockfish 2200"]
-[Black "LogicFish-Rust"]
-[Result "1-0"]
-
-1. e4 Nf6 2. Nc3 Nc6 3. Nf3 d5 4. e5 Ne4 5. Ne2 a5 6. d3 Nc5 7. d4 Ne4 8. c3 f6 9. Ng3 Nxg3 10. hxg3 fxe5 11. dxe5 h5 12. Qc2 Kf7 13. a3 Kg8 14. Bf4 Bd7 15. Ng5 e6 16. c4 Nxe5 17. cxd5 exd5 18. O-O-O c6 19. Qc3 Ng6 20. Be3 Be7 21. f4 Bxg5 22. fxg5 Ne7 23. Kb1 Nf5 24. Bd2 a4 25. Bc1 g6 26. g4 Nd6 27. Qc2 Ne4 28. Bd3 Nxg5 29. Rdf1 hxg4 30. Rxh8+ Kxh8 31. Qc3+ Kg8 32. Rf6 Ne4 33. Rxg6+ Kf7 34. Qg7+ Ke8 35. Qh8+ Kf7 36. Qh7+ Ke8 37. Qh8+ Kf7 38. Qh7+ Ke8 39. Rg8# 1-0
-
-[Event "LogicFish training match"]
-[Site "GitHub Actions"]
-[Date "????.??.??"]
-[Round "29"]
-[White "LogicFish-Rust"]
-[Black "Stockfish 2200"]
-[Result "0-1"]
-
-1. e4 d5 2. exd5 Nf6 3. c4 c6 4. dxc6 Nxc6 5. Nc3 Bf5 6. Nf3 Qa5 7. Be2 Nb4 8. O-O Bc2 9. Qe1 Bf5 10. Nd4 e6 11. Nxf5 Nc2 12. Qd1 Qxf5 13. g4 Qg6 14. Nb5 h5 15. Nc7+ Kd7 16. Nxa8 hxg4 17. Rb1 Bd6 18. d3 Qh5 19. h4 Qxh4 20. Nb6+ axb6 21. Bxg4 Nxg4 22. Kg2 Qh3+ 23. Kg1 Kc8 24. Qxc2 Qh2# 0-1
-
-[Event "LogicFish training match"]
-[Site "GitHub Actions"]
-[Date "????.??.??"]
-[Round "30"]
-[White "Stockfish 2200"]
-[Black "LogicFish-Rust"]
-[Result "1-0"]
-
-1. e4 Nf6 2. Nc3 Nc6 3. Bb5 Nd4 4. e5 Nxb5 5. exf6 Nxc3 6. fxg7 Bxg7 7. dxc3 a5 8. Qh5 O-O 9. Nf3 d5 10. Bh6 Bxh6 11. Qxh6 c5 12. O-O-O f6 13. Rhe1 Bg4 14. Ng5 Bf5 15. Rxd5 Qxd5 16. Rxe7 Rf7 17. Rxf7 Qxf7 18. Nxf7 Kxf7 19. g4 Bg6 20. h4 Re8 21. Qf4 Re1+ 22. Kd2 Re5 23. h5 Be4 24. a4 b6 25. c4 Bg2 26. Qg3 Bf1 27. Qf3 Be2 28. Qf4 Re6 29. Qf5 Bxc4 30. Kc3 Be2 31. f4 Re3+ 32. Kd2 Re6 33. Qxh7+ Kf8 34. Qh6+ Ke7 35. Qg7+ Ke8 36. h6 Bf3 37. h7 Re2+ 38. Kc1 Re1+ 39. Kd2 Re2+ 40. Kd3 Rh2 41. h8=Q+ Rxh8 42. Kc4 Rf8 43. Qc7 Be2+ 44. Kc3 Bxg4 45. b3 Bf5 46. Qxb6 Kf7 47. Kb2 Rc8 48. Qb5 Kg8 49. Qxa5 Be6 50. Qa6 Kf7 51. Qb7+ Kf8 52. Qa6 Kf7 53. Qb7+ Kf8 54. Qe4 Bd7 55. Qh7 Rd8 56. f5 Be8 57. Qh1 Rd6 58. Qb7 Bd7 59. Ka2 Bxf5 60. Qb5 Ke7 61. c3 Rd5 62. a5 Bd7 63. Qb7 Rd2+ 64. Ka1 f5 65. a6 Rd1+ 66. Kb2 Rd2+ 67. Kb1 Rd1+ 68. Kc2 Ra1 69. a7 f4 70. Kb2 Ra5 71. Qb6 Rb5 72. Qc7 Ra5 73. Qxa5 Kf7 74. a8=Q Be6 75. Qxc5 Kf6 76. Qh8+ Kf7 77. Qcf8+ Kg6 78. Qff6# 1-0
+1. d4 Nc6 2. d5 Ne5 3. e4 Nf6 4. f4 Ng8 5. fxe5 e6 6. Nf3 Bc5 7. Bd2 a5 8. Bd3 Ne7 9. c4 exd5 10. exd5 O-O 11. Qc2 g6 12. Kf1 d6 13. Nc3 dxe5 14. Ne4 Bd4 15. Nf6+ Kg7 16. Re1 c6 17. Bg5 h6 18. Bh4 g5 19. Nh5+ Kh8 20. Bg3 Bg4 21. Nxd4 Bxh5 22. Bxe5+ f6 23. Bg3 cxd5 24. Be2 Bxe2+ 25. Qxe2 Qb6 26. Bf2 Nc6 27. Ne6 d4 28. Nxf8 Rxf8 29. h4 g4 30. Qxg4 Qxb2 31. Rh3 Qxa2 32. Qf4 Qxc4+ 33. Kg1 Kh7 34. h5 Qd5 35. Qg3 Ne5 36. Qf4 Nc6 37. Rc1 a4 38. Rf3 Rf7 39. Rg3 b6 40. Qg4 Ne7 41. Rc7 Qg5 42. Qf3 Qe5 43. Rb7 f5 44. Rd7 b5 45. Bxd4 Qe1+ 46. Kh2 Qe4 47. Qxe4 fxe4 48. Rd8 Rf6 49. Bxf6 Ng8 50. Rdxg8 e3 51. Rb8 e2 52. Rb7# 1-0
 
